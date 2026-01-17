@@ -1,0 +1,16 @@
+{
+	"name": "ai-agents-marketplace",
+	"version": "1.0.0",
+	"description": "",
+	"main": "index.js",
+	"scripts": {
+		"publish": "lerna publish"
+	},
+	"keywords": [],
+	"author": "",
+	"license": "ISC",
+	"packageManager": "pnpm@10.23.0",
+	"devDependencies": {
+		"lerna": "^9.0.3"
+	}
+}
