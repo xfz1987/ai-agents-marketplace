@@ -1,16 +1,22 @@
 {
-	"name": "ai-agents-marketplace",
-	"version": "1.0.0",
-	"description": "",
-	"main": "index.js",
-	"scripts": {
-		"publish": "lerna publish"
-	},
-	"keywords": [],
-	"author": "",
-	"license": "ISC",
-	"packageManager": "pnpm@10.23.0",
-	"devDependencies": {
-		"lerna": "^9.0.3"
-	}
+  "name": "ai-agents-marketplace",
+  "version": "1.0.0",
+  "description": "",
+  "main": "index.js",
+  "scripts": {
+    "client:dev": "pnpm --filter @market/frontend dev",
+    "client:prod": "pnpm --filter @market/frontend build",
+    "server:dev": "pnpm --filter @market/backend start:dev",
+    "server:prod": "pnpm --filter @market/backend build",
+    "publish": "lerna publish",
+    "prepare": "husky"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "packageManager": "pnpm@10.23.0",
+  "devDependencies": {
+    "husky": "^9.1.7",
+    "lerna": "^9.0.3"
+  }
 }
