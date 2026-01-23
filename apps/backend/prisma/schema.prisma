@@ -3,7 +3,6 @@
 
 // Looking for ways to speed up your queries, or scale easily with your serverless or edge functions?
 // Try Prisma Accelerate: https://pris.ly/cli/accelerate-init
-// // binaryTargets = ["native", "rhel-openssl-3.0.x"]
 
 generator client {
   provider = "prisma-client-js"
@@ -13,9 +12,264 @@ datasource db {
   provider = "postgresql"
 }
 
+// ==================== ENUMS ====================
+
+enum AgentCategory {
+  DEFI_TRADING
+  SOCIAL_CONTENT
+  DEV_TOOLS
+  GAMING
+  ANALYTICS
+  OTHER
+}
+
+enum AgentStatus {
+  PENDING
+  ACTIVE
+  SUSPENDED
+  ARCHIVED
+}
+
+enum PriceModel {
+  MONTHLY_RENT
+  ONE_TIME_LICENSE
+  PER_CALL
+}
+
+enum SubscriptionStatus {
+  ACTIVE
+  EXPIRED
+  CANCELLED
+}
+
+enum InvoiceStatus {
+  PENDING
+  PAID
+  OVERDUE
+  CANCELLED
+}
+
+enum TransactionType {
+  DEPOSIT
+  WITHDRAWAL
+  SUBSCRIPTION
+  REFUND
+  ESCROW
+}
+
+enum TransactionStatus {
+  PENDING
+  CONFIRMED
+  FAILED
+}
+
+enum DisputePriority {
+  LOW
+  MEDIUM
+  HIGH
+  CRITICAL
+}
+
+enum DisputeStatus {
+  OPEN
+  VOTING
+  RESOLVED
+  CLOSED
+}
+
+enum VoteChoice {
+  REFUND_BUYER
+  RELEASE_FUNDS
+}
+
+// ==================== MODELS ====================
+
 model User {
-  id    Int     @id @default(autoincrement())
-  email String  @unique
-  name  String?
+  id            String   @id @default(uuid())
+  walletAddress String   @unique
+  email         String?  @unique
+  name          String?
+  avatar        String?
+  nonce         String   @default(uuid())
+  daoTokens     Int      @default(0)
+
+  // Relations
+  agents              Agent[]
+  subscriptions       UserAgent[]
+  invoices            Invoice[]
+  transactions        Transaction[]
+  plaintiffDisputes   Dispute[]  @relation("PlaintiffDisputes")
+  defendantDisputes   Dispute[]  @relation("DefendantDisputes")
+  votes               Vote[]
+  evidence            Evidence[]
+
   createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model Agent {
+  id          String        @id @default(uuid())
+  name        String
+  tagline     String
+  description String
+  avatar      String?
+  category    AgentCategory
+  tags        String[]
+  version     String        @default("1.0.0")
+  status      AgentStatus   @default(PENDING)
+
+  // Pricing
+  priceModel    PriceModel
+  priceAmount   Float
+  priceCurrency String @default("ETH")
+
+  // Performance metrics
+  uptime      Float @default(99.9)
+  successRate Float @default(98.0)
+  avgLatency  Int   @default(100)
+  totalCalls  Int   @default(0)
+  rating      Float @default(0)
+  ratingCount Int   @default(0)
+
+  // Contract info
+  network         String  @default("ethereum")
+  contractAddress String?
+
+  // Relations
+  ownerId       String
+  owner         User          @relation(fields: [ownerId], references: [id])
+  subscriptions UserAgent[]
+  invoices      Invoice[]
+  disputes      Dispute[]
+  transactions  Transaction[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([category])
+  @@index([status])
+  @@index([ownerId])
+}
+
+model UserAgent {
+  id        String             @id @default(uuid())
+  userId    String
+  agentId   String
+  user      User               @relation(fields: [userId], references: [id])
+  agent     Agent              @relation(fields: [agentId], references: [id])
+  status    SubscriptionStatus @default(ACTIVE)
+  startDate DateTime           @default(now())
+  endDate   DateTime?
+  apiKey    String             @unique @default(uuid())
+
+  createdAt DateTime @default(now())
+
+  @@unique([userId, agentId])
+  @@index([userId])
+  @@index([agentId])
+}
+
+model Invoice {
+  id        String        @id @default(uuid())
+  invoiceNo String        @unique
+  userId    String
+  agentId   String
+  user      User          @relation(fields: [userId], references: [id])
+  agent     Agent         @relation(fields: [agentId], references: [id])
+  amount    Float
+  currency  String        @default("ETH")
+  amountUsd Float
+  status    InvoiceStatus @default(PENDING)
+  dueDate   DateTime
+  paidAt    DateTime?
+  txHash    String?
+
+  createdAt DateTime @default(now())
+
+  @@index([userId])
+  @@index([agentId])
+  @@index([status])
+}
+
+model Transaction {
+  id       String            @id @default(uuid())
+  userId   String
+  agentId  String?
+  user     User              @relation(fields: [userId], references: [id])
+  agent    Agent?            @relation(fields: [agentId], references: [id])
+  type     TransactionType
+  amount   Float
+  currency String            @default("ETH")
+  txHash   String            @unique
+  status   TransactionStatus @default(PENDING)
+
+  createdAt DateTime @default(now())
+
+  @@index([userId])
+  @@index([agentId])
+  @@index([type])
+}
+
+model Dispute {
+  id          String          @id @default(uuid())
+  caseNo      String          @unique
+  title       String
+  description String
+  priority    DisputePriority @default(MEDIUM)
+  status      DisputeStatus   @default(OPEN)
+  caseType    String
+
+  escrowAmount   Float
+  escrowCurrency String @default("USDC")
+
+  plaintiffId String
+  defendantId String
+  agentId     String
+  plaintiff   User   @relation("PlaintiffDisputes", fields: [plaintiffId], references: [id])
+  defendant   User   @relation("DefendantDisputes", fields: [defendantId], references: [id])
+  agent       Agent  @relation(fields: [agentId], references: [id])
+
+  votes    Vote[]
+  evidence Evidence[]
+
+  votingEndsAt DateTime?
+  resolvedAt   DateTime?
+
+  createdAt DateTime @default(now())
+
+  @@index([plaintiffId])
+  @@index([defendantId])
+  @@index([agentId])
+  @@index([status])
+}
+
+model Vote {
+  id        String     @id @default(uuid())
+  disputeId String
+  voterId   String
+  dispute   Dispute    @relation(fields: [disputeId], references: [id])
+  voter     User       @relation(fields: [voterId], references: [id])
+  choice    VoteChoice
+  weight    Int        @default(1)
+
+  createdAt DateTime @default(now())
+
+  @@unique([disputeId, voterId])
+  @@index([disputeId])
+  @@index([voterId])
+}
+
+model Evidence {
+  id        String  @id @default(uuid())
+  disputeId String
+  userId    String
+  dispute   Dispute @relation(fields: [disputeId], references: [id])
+  user      User    @relation(fields: [userId], references: [id])
+  content   String
+  fileUrl   String?
+
+  createdAt DateTime @default(now())
+
+  @@index([disputeId])
+  @@index([userId])
 }

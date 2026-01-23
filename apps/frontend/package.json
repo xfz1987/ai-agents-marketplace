@@ -19,13 +19,17 @@
     "resultDir": "docs/jest-stare"
   },
   "dependencies": {
+    "@apollo/client": "^3.14.0",
     "@market/hooks": "workspace:*",
     "@market/libs": "workspace:*",
     "ethers": "^6.16.0",
+    "graphql": "^16.12.0",
     "jotai": "^2.16.2",
     "jotai-signal": "^0.9.0",
+    "lucide-react": "^0.562.0",
     "react": "^19.2.3",
     "react-dom": "^19.2.3",
+    "react-hot-toast": "^2.6.0",
     "react-router-dom": "^7.12.0"
   },
   "devDependencies": {

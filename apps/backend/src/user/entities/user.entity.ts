@@ -2,16 +2,27 @@ import { ObjectType, Field, Int } from '@nestjs/graphql';
 
 @ObjectType()
 export class User {
-  // eslint-disable-next-line @typescript-eslint/no-unsafe-return
-  @Field(() => Int)
-  id: number;
+  @Field()
+  id: string;
 
   @Field()
-  email: string;
+  walletAddress: string;
 
   @Field({ nullable: true })
-  name?: string;
+  email: string | null;
+
+  @Field({ nullable: true })
+  name: string | null;
+
+  @Field({ nullable: true })
+  avatar: string | null;
+
+  @Field(() => Int)
+  daoTokens: number;
 
   @Field()
   createdAt: Date;
+
+  @Field()
+  updatedAt: Date;
 }

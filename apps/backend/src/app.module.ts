@@ -3,7 +3,14 @@ import { GraphQLModule } from '@nestjs/graphql';
 import { ApolloDriver } from '@nestjs/apollo';
 import { ConfigModule } from '@nestjs/config';
 import { PrismaModule } from './prisma/prisma.module';
+import { AuthModule } from './auth/auth.module';
 import { UserModule } from './user/user.module';
+import { AgentModule } from './agent/agent.module';
+import { SubscriptionModule } from './subscription/subscription.module';
+import { InvoiceModule } from './invoice/invoice.module';
+import { DisputeModule } from './dispute/dispute.module';
+import { DashboardModule } from './dashboard/dashboard.module';
+import { WalletModule } from './wallet/wallet.module';
 import { NutritionModule } from './agents/nutrition/nutrition.module';
 import type { ApolloDriverConfig } from '@nestjs/apollo';
 
@@ -19,10 +26,16 @@ import type { ApolloDriverConfig } from '@nestjs/apollo';
     }),
     ConfigModule.forRoot({
       isGlobal: true,
-      // envFilePath: '.env',
     }),
     PrismaModule,
+    AuthModule,
     UserModule,
+    AgentModule,
+    SubscriptionModule,
+    InvoiceModule,
+    DisputeModule,
+    DashboardModule,
+    WalletModule,
     NutritionModule,
   ],
 })

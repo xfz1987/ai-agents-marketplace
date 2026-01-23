@@ -1,14 +1,20 @@
-import { InputType, Field, Int } from '@nestjs/graphql';
+import { InputType, Field } from '@nestjs/graphql';
+import { IsString, IsEmail, IsOptional, IsUrl } from 'class-validator';
 
 @InputType()
 export class UpdateUserInput {
-  // eslint-disable-next-line @typescript-eslint/no-unsafe-return
-  @Field(() => Int)
-  id!: number;
-
   @Field({ nullable: true })
+  @IsOptional()
+  @IsEmail()
   email?: string;
 
   @Field({ nullable: true })
+  @IsOptional()
+  @IsString()
   name?: string;
+
+  @Field({ nullable: true })
+  @IsOptional()
+  @IsUrl()
+  avatar?: string;
 }

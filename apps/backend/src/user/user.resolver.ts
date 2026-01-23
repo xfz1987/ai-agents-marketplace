@@ -1,39 +1,40 @@
-import { Resolver, Query, Mutation, Args, Int } from '@nestjs/graphql';
+import { Resolver, Query, Mutation, Args } from '@nestjs/graphql';
+import { UseGuards } from '@nestjs/common';
 import { UserService } from './user.service';
 import { User } from './entities/user.entity';
 import { UpdateUserInput } from './dto/update-user.input';
+import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
+import { CurrentUser } from '../auth/decorators/current-user.decorator';
+import { Public } from '../auth/decorators/public.decorator';
 
 @Resolver(() => User)
 export class UserResolver {
   constructor(private readonly userService: UserService) {}
 
-  @Mutation(() => User)
-  createUser(
-    @Args('email') email: string,
-    @Args('name', { nullable: true }) name?: string,
-  ) {
-    return this.userService.create(email, name);
-  }
-
+  @Public()
   @Query(() => [User])
   users() {
     return this.userService.findAll();
   }
 
-  @Query(() => User, { name: 'user' })
-  // eslint-disable-next-line @typescript-eslint/no-unsafe-return
-  findOne(@Args('id', { type: () => Int }) id: number) {
+  @Public()
+  @Query(() => User, { name: 'user', nullable: true })
+  findOne(@Args('id') id: string) {
     return this.userService.findById(id);
   }
 
-  @Mutation(() => User)
-  updateUser(@Args('updateUserInput') updateUserInput: UpdateUserInput) {
-    return this.userService.update(updateUserInput.id, updateUserInput);
+  @Public()
+  @Query(() => User, { name: 'userByWallet', nullable: true })
+  findByWallet(@Args('walletAddress') walletAddress: string) {
+    return this.userService.findByWalletAddress(walletAddress);
   }
 
   @Mutation(() => User)
-  // eslint-disable-next-line @typescript-eslint/no-unsafe-return
-  removeUser(@Args('id', { type: () => Int }) id: number) {
-    return this.userService.remove(id);
+  @UseGuards(JwtAuthGuard)
+  updateUser(
+    @CurrentUser() user: User,
+    @Args('input') updateUserInput: UpdateUserInput,
+  ) {
+    return this.userService.update(user.id, updateUserInput);
   }
 }

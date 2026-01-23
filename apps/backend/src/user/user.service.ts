@@ -1,4 +1,4 @@
-import { Injectable } from '@nestjs/common';
+import { Injectable, NotFoundException } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service';
 import { UpdateUserInput } from './dto/update-user.input';
 
@@ -6,33 +6,64 @@ import { UpdateUserInput } from './dto/update-user.input';
 export class UserService {
   constructor(private prisma: PrismaService) {}
 
-  create(email: string, name?: string) {
-    return this.prisma.user.create({
-      data: { email, name },
+  async findAll() {
+    return this.prisma.user.findMany({
+      orderBy: { createdAt: 'desc' },
     });
   }
 
-  findAll() {
-    return this.prisma.user.findMany();
+  async findById(id: string) {
+    const user = await this.prisma.user.findUnique({
+      where: { id },
+    });
+
+    if (!user) {
+      throw new NotFoundException(`User with ID ${id} not found`);
+    }
+
+    return user;
   }
 
-  findById(id: number) {
+  async findByWalletAddress(walletAddress: string) {
     return this.prisma.user.findUnique({
-      where: { id },
+      where: { walletAddress: walletAddress.toLowerCase() },
     });
   }
 
-  update(id: number, updateUserInput: UpdateUserInput) {
-    const { id: _id, ...data } = updateUserInput;
+  async update(id: string, updateUserInput: UpdateUserInput) {
+    const user = await this.prisma.user.findUnique({
+      where: { id },
+    });
+
+    if (!user) {
+      throw new NotFoundException(`User with ID ${id} not found`);
+    }
+
     return this.prisma.user.update({
-      where: { id: _id },
-      data,
+      where: { id },
+      data: updateUserInput,
     });
   }
 
-  remove(id: number) {
-    return this.prisma.user.delete({
-      where: { id },
-    });
+  async getUserStats(userId: string) {
+    const [subscriptionCount, agentCount, disputeCount] = await Promise.all([
+      this.prisma.userAgent.count({
+        where: { userId, status: 'ACTIVE' },
+      }),
+      this.prisma.agent.count({
+        where: { ownerId: userId },
+      }),
+      this.prisma.dispute.count({
+        where: {
+          OR: [{ plaintiffId: userId }, { defendantId: userId }],
+        },
+      }),
+    ]);
+
+    return {
+      subscriptionCount,
+      agentCount,
+      disputeCount,
+    };
   }
 }
