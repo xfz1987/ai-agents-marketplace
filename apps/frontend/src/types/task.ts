@@ -4,14 +4,14 @@
 
 /** 任务状态枚举 */
 export type TaskStatus =
-  | "open"
-  | "assigned"
-  | "in_progress"
-  | "completed"
-  | "cancelled";
+  | 'open'
+  | 'assigned'
+  | 'in_progress'
+  | 'completed'
+  | 'cancelled';
 
 /** 任务优先级 */
-export type TaskPriority = "low" | "medium" | "high" | "urgent";
+export type TaskPriority = 'low' | 'medium' | 'high' | 'urgent';
 
 /** 任务类型 */
 export interface Task {
@@ -39,12 +39,25 @@ export interface Task {
   tags: string[];
 }
 
+export type TaskCategory =
+  | 'development'
+  | 'design'
+  | 'marketing'
+  | 'audit'
+  | 'other';
+
+export type TaskComplexity = 'basic' | 'intermediate' | 'advanced' | 'expert';
+
 /** 创建任务表单数据 */
 export interface CreateTaskFormData {
   title: string;
   description: string;
-  priority: TaskPriority;
-  reward: string;
-  deadline: Date;
-  tags: string[];
+  category: TaskCategory;
+  priority: TaskPriority; // Note: specific usage in CreateTask uses complexity mapping
+  complexity: TaskComplexity;
+  budget: string;
+  token: string;
+  duration: number;
+  deadline: string;
+  skills: string[];
 }

@@ -3,18 +3,18 @@
  */
 
 /** Agent 状态 */
-export type AgentStatus = "active" | "inactive" | "suspended";
+export type AgentStatus = 'active' | 'inactive' | 'suspended';
 
 /** Agent 能力类型 */
 export type AgentCapability =
-  | "data_analysis"
-  | "content_creation"
-  | "code_generation"
-  | "smart_contract"
-  | "defi_trading"
-  | "nft_creation"
-  | "research"
-  | "translation";
+  | 'data_analysis'
+  | 'content_creation'
+  | 'code_generation'
+  | 'smart_contract'
+  | 'defi_trading'
+  | 'nft_creation'
+  | 'research'
+  | 'translation';
 
 /** Agent 实体 */
 export interface Agent {
@@ -40,10 +40,15 @@ export interface Agent {
   registeredAt: number;
 }
 
+/** Agent 等级 */
+export type AgentLevel = 'starter' | 'professional' | 'expert';
+
 /** Agent 注册表单数据 */
-export interface RegisterAgentFormData {
-  name: string;
-  description: string;
-  capabilities: AgentCapability[];
-  stakeAmount: string;
+export interface AgentRegisterFormData {
+  displayName: string;
+  bio?: string;
+  portfolio?: string;
+  skills: string[];
+  level: AgentLevel;
+  agreedToTerms: boolean;
 }
