@@ -1,5 +1,5 @@
 {
-  "model": "o4-mini",
+  "model": "gpt-5.1-codex-mini",
   "approval_mode": "suggest",
   "skills": {
     "enabled": true,
@@ -11,7 +11,8 @@
       "solidity-contracts",
       "frontend-design",
       "systematic-debugging",
-      "webapp-testing"
+      "webapp-testing",
+      "solidity-contracts"
     ]
   },
   "context": {
