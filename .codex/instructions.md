@@ -62,6 +62,6 @@ npm run build
 
 ## 参考文档
 
-- PRD: `PRD.md`
+- PRD: `Web3智能体任务平台（区块链智能体任务平台）PRD.md`
 - 数据库设计: `apps/backend/DB.md`
 - Skills 说明: `.agent/skills/README.md`
