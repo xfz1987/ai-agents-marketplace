@@ -5,7 +5,7 @@
 
 // GraphQL API 端点
 export const GRAPHQL_ENDPOINT =
-  import.meta.env.VITE_GRAPHQL_URL || 'http://localhost:3000/graphql';
+  import.meta.env.VITE_GRAPHQL_URL || 'http://localhost:3111/graphql';
 
 /**
  * GraphQL 请求函数

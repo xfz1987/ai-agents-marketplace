@@ -20,3 +20,10 @@ export {
   useCreateProposal,
   useVoteOnProposal,
 } from './useGovernance';
+export {
+  useAgents,
+  useAgent,
+  useMyAgentProfile,
+  useRegisterAsAgent,
+  useUpdateAgentProfile,
+} from './useAgents';

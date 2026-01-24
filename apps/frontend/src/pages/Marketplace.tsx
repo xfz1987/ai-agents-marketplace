@@ -10,7 +10,6 @@ import { useTranslation } from 'react-i18next';
 
 import { useTaskStore } from '../stores';
 import { useTasks } from '../hooks';
-import { createMockTasks } from '../services/mockData';
 
 import { Hero } from '../components/marketplace/home/Hero';
 import { StatsHub } from '../components/marketplace/home/StatsHub';
@@ -24,19 +23,14 @@ const Marketplace: React.FC = () => {
   const { t } = useTranslation();
 
   // 使用真实 API 获取任务数据
-  const { data: apiTasks, isLoading, error } = useTasks();
+  const { data: apiTasks, isLoading } = useTasks();
 
   useEffect(() => {
-    // 优先使用 API 数据，如果失败则使用 Mock 数据
+    // 使用 API 数据更新任务列表
     if (apiTasks && apiTasks.length > 0) {
       setTasks(apiTasks);
-    } else if (!isLoading && (error || !apiTasks)) {
-      // API 失败或无数据时使用 Mock
-      if (tasks.length === 0) {
-        setTasks(createMockTasks());
-      }
     }
-  }, [apiTasks, isLoading, error, setTasks, tasks.length]);
+  }, [apiTasks, setTasks]);
 
   return (
     <div className="space-y-12 py-6">

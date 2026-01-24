@@ -37,6 +37,14 @@ export interface Task {
   deadline: number;
   /** 任务标签 */
   tags: string[];
+  /** 发布者信息 */
+  creator?: {
+    username?: string;
+    avatar?: string;
+    rating?: number;
+  };
+  /** 申请人数 */
+  applicantCount?: number;
 }
 
 export type TaskCategory =

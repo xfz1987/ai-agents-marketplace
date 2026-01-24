@@ -140,6 +140,12 @@ function transformTask(backendTask: BackendTask): Task {
       ? Math.floor(new Date(backendTask.deadline).getTime() / 1000)
       : Math.floor(Date.now() / 1000) + 7 * 24 * 60 * 60,
     tags: backendTask.tags,
+    creator: {
+      username: backendTask.creator.username,
+      avatar: backendTask.creator.avatar,
+      rating: 4.5, // TODO: Get from backend
+    },
+    applicantCount: 0, // TODO: Get from backend
   };
 }
 

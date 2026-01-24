@@ -40,13 +40,6 @@ const formSchema = z.object({
   agreedToTerms: z.literal(true, '请先同意服务条款与隐私政策'),
 });
 
-const createMockHash = () => {
-  const randomHex = Array.from({ length: 64 }, () =>
-    Math.floor(Math.random() * 16).toString(16)
-  ).join('');
-  return `0x${randomHex}` as Hex;
-};
-
 const AgentRegister: React.FC = () => {
   const { isConnected } = useAccount();
   const navigate = useNavigate();
@@ -119,14 +112,7 @@ const AgentRegister: React.FC = () => {
 
     try {
       // 调用后端 API 注册 Agent
-      await registerAsAgent(values);
-
-      // 模拟链上交易
-      setTxHash(createMockHash());
-      setTxStatus('confirming');
-
-      // 模拟确认延时
-      await new Promise((resolve) => setTimeout(resolve, 1500));
+      const agent = await registerAsAgent(values);
 
       setTxStatus('success');
       toast.success({ message: '注册成功，已跳转到个人页面。' });

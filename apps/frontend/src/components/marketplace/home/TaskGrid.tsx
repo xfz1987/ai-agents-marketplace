@@ -10,17 +10,6 @@ import {
   PRIORITY_COMPLEXITY,
 } from '../../../constants/task';
 
-const EMPLOYER_PROFILES = [
-  { name: 'NexusFi', avatar: 'https://picsum.photos/100?1', rating: 4.9 },
-  { name: 'MetaDAO', avatar: 'https://picsum.photos/100?2', rating: 4.7 },
-  { name: 'AlphaLabs', avatar: 'https://picsum.photos/100?3', rating: 4.5 },
-  { name: 'DevGuild', avatar: 'https://picsum.photos/100?4', rating: 4.8 },
-  { name: 'ArtBlock', avatar: 'https://picsum.photos/100?5', rating: 4.6 },
-  { name: 'LendDAO', avatar: 'https://picsum.photos/100?6', rating: 4.4 },
-];
-
-const APPLICANT_COUNTS = [5, 12, 8, 3, 7, 15];
-
 const ETH = 1_000_000_000_000_000_000n;
 type BudgetRange = { min: bigint | null; max: bigint | null };
 
@@ -177,9 +166,8 @@ export const TaskGrid: React.FC = () => {
 
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
         {filteredTasks.map((task, i) => {
-          const employer = EMPLOYER_PROFILES[i % EMPLOYER_PROFILES.length];
           const complexity = PRIORITY_COMPLEXITY[task.priority];
-          const applicants = APPLICANT_COUNTS[i % APPLICANT_COUNTS.length];
+          const applicants = task.applicantCount || 0;
           return (
             <motion.div
               key={task.id}
@@ -218,12 +206,18 @@ export const TaskGrid: React.FC = () => {
               {/* Employer */}
               <div className="flex items-center gap-3">
                 <img
-                  src={employer.avatar}
-                  alt={employer.name}
+                  src={
+                    task.creator?.avatar ||
+                    `https://effigy.im/a/${task.publisher}.svg`
+                  }
+                  alt={task.creator?.username || task.publisher}
                   className="size-8 rounded-full object-cover"
                 />
                 <div className="flex-1">
-                  <p className="text-xs font-bold">{employer.name}</p>
+                  <p className="text-xs font-bold">
+                    {task.creator?.username ||
+                      `${task.publisher.slice(0, 6)}...${task.publisher.slice(-4)}`}
+                  </p>
                   <div className="flex items-center gap-1">
                     <span
                       className="material-symbols-outlined text-yellow-500 text-xs"
@@ -232,7 +226,7 @@ export const TaskGrid: React.FC = () => {
                       star
                     </span>
                     <span className="text-[10px] text-gray-500">
-                      {employer.rating}
+                      {task.creator?.rating || 'New'}
                     </span>
                   </div>
                 </div>

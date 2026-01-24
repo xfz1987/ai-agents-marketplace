@@ -7,7 +7,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { useAccount } from 'wagmi';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { useAaveProducts, useMyDeFiStats } from '../hooks';
+import { useAaveProducts, useMyDeFiStats, useMyDeFiRecords } from '../hooks';
 
 interface Asset {
   symbol: string;
@@ -19,90 +19,12 @@ interface Asset {
   collateral: boolean;
 }
 
-// Fallback 静态数据，当 API 失败时使用
-const SUPPLY_ASSETS: Asset[] = [
-  {
-    symbol: 'USDC',
-    name: 'USD Coin',
-    icon: '$',
-    apy: '4.52%',
-    balance: '12,450.00',
-    value: '$12,450.00',
-    collateral: true,
-  },
-  {
-    symbol: 'ETH',
-    name: 'Ethereum',
-    icon: '⟠',
-    apy: '3.18%',
-    balance: '2.45',
-    value: '$6,125.00',
-    collateral: true,
-  },
-  {
-    symbol: 'DAI',
-    name: 'Dai Stablecoin',
-    icon: '◈',
-    apy: '3.85%',
-    balance: '5,000.00',
-    value: '$5,000.00',
-    collateral: true,
-  },
-];
-
-const BORROW_ASSETS: Asset[] = [
-  {
-    symbol: 'GHO',
-    name: 'GHO Token',
-    icon: '🟣',
-    apy: '1.20%',
-    balance: '0.00',
-    value: '$0.00',
-    collateral: false,
-  },
-  {
-    symbol: 'USDT',
-    name: 'Tether USD',
-    icon: '₮',
-    apy: '5.12%',
-    balance: '0.00',
-    value: '$0.00',
-    collateral: false,
-  },
-];
-
-const EARNINGS_HISTORY = [
-  {
-    date: '2024-05-20',
-    type: 'interest',
-    amount: '+12.45 USDC',
-    source: 'USDC Supply',
-  },
-  {
-    date: '2024-05-19',
-    type: 'interest',
-    amount: '+0.003 ETH',
-    source: 'ETH Supply',
-  },
-  {
-    date: '2024-05-18',
-    type: 'transfer',
-    amount: '+1,200 USDC',
-    source: 'Task Settlement',
-  },
-  {
-    date: '2024-05-17',
-    type: 'interest',
-    amount: '+8.20 DAI',
-    source: 'DAI Supply',
-  },
-];
-
 const TOKEN_ICONS: Record<string, string> = {
   ETH: '⟠',
   USDT: '₮',
   USDC: '$',
   DAI: '◈',
+  GHO: '🟣',
 };
 
 const Finance: React.FC = () => {
@@ -112,8 +34,10 @@ const Finance: React.FC = () => {
   const { t } = useTranslation();
 
   // 获取 Aave 产品数据
-  const { data: aaveProducts } = useAaveProducts();
+  const { data: aaveProducts, isLoading: isProductsLoading } =
+    useAaveProducts();
   const { data: defiStats } = useMyDeFiStats();
+  const { data: myRecords } = useMyDeFiRecords();
 
   // 将 API 数据转换为显示格式
   const displayAssets: Asset[] =
@@ -122,19 +46,30 @@ const Finance: React.FC = () => {
       name: product.name,
       icon: TOKEN_ICONS[product.token] || '🔷',
       apy: `${product.supplyApy.toFixed(2)}%`,
-      balance: '0.00', // 真实余额需要从钱包获取
+      balance: '0.00', // TODO: Fetch real wallet balance with useBalance or similar
       value: '$0.00',
       collateral: true,
-    })) || SUPPLY_ASSETS;
+    })) || [];
+
+  const borrowAssets: Asset[] =
+    aaveProducts?.map((product) => ({
+      symbol: product.token,
+      name: product.name,
+      icon: TOKEN_ICONS[product.token] || '🔷',
+      apy: `${product.borrowApy.toFixed(2)}%`,
+      balance: '0.00',
+      value: '$0.00',
+      collateral: false,
+    })) || [];
 
   // 统计数据
   const totalValue = defiStats
     ? `$${(Number(defiStats.totalInvested) / 1e18).toFixed(2)}`
-    : '$23,575.00';
+    : '$0.00';
   const totalEarnings = defiStats
     ? `+$${(Number(defiStats.totalEarned) / 1e18).toFixed(2)}`
-    : '+$156.45';
-  const netApy = defiStats ? `+${defiStats.averageApy.toFixed(2)}%` : '+3.45%';
+    : '+$0.00';
+  const netApy = defiStats ? `+${defiStats.averageApy.toFixed(2)}%` : '+0.00%';
 
   if (!isConnected) {
     return (
@@ -280,7 +215,7 @@ const Finance: React.FC = () => {
 
           <div className="space-y-4">
             <AnimatePresence mode="wait">
-              {(activeTab === 'supply' ? displayAssets : BORROW_ASSETS).map(
+              {(activeTab === 'supply' ? displayAssets : borrowAssets).map(
                 (asset, i) => (
                   <motion.div
                     key={asset.symbol}
@@ -351,7 +286,7 @@ const Finance: React.FC = () => {
                 <p className="text-sm font-bold">
                   {t('finance.feeExplanation')}
                 </p>
-                <p className="text-[10px] text-gray-500 mt-1">
+                <p className="text-sm text-gray-500 mt-1">
                   {t('finance.feeExplanationDesc')}
                 </p>
               </div>
@@ -436,20 +371,27 @@ const Finance: React.FC = () => {
               {t('finance.recentEarnings')}
             </h3>
             <div className="space-y-3">
-              {EARNINGS_HISTORY.map((item, i) => (
+              {(myRecords || []).map((record, i) => (
                 <div
                   key={i}
                   className="flex items-center justify-between text-xs"
                 >
                   <div>
-                    <p className="font-bold">{item.source}</p>
-                    <p className="text-[10px] text-gray-500">{item.date}</p>
+                    <p className="font-bold">{record.protocol}</p>
+                    <p className="text-[10px] text-gray-500">
+                      {new Date(record.startDate).toLocaleDateString()}
+                    </p>
                   </div>
                   <span className="text-green-400 font-bold">
-                    {item.amount}
+                    {record.amount}
                   </span>
                 </div>
               ))}
+              {(!myRecords || myRecords.length === 0) && (
+                <div className="text-center text-gray-500 text-xs py-4">
+                  {t('common.noData')}
+                </div>
+              )}
             </div>
             <Link
               to="/profile"

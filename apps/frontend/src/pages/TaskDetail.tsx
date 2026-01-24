@@ -8,12 +8,8 @@ import { motion } from 'framer-motion';
 import { useAccount } from 'wagmi';
 import { useTranslation } from 'react-i18next';
 
-import {
-  createMockTasks,
-  EMPLOYER_PROFILES,
-  APPLICANT_COUNTS,
-} from '../services/mockData';
 import { useTaskStore } from '../stores';
+import { useTask } from '../hooks';
 import { useCheckBalance } from '../hooks/useCheckBalance';
 import { TxProgressModal } from '../components/common';
 import { formatEth, formatNumber, formatRelativeTime } from '../utils/format';
@@ -35,14 +31,6 @@ import { FeeBreakdown } from '../components/marketplace/task-detail/FeeBreakdown
 import { EmployerSidebar } from '../components/marketplace/task-detail/EmployerSidebar';
 import { ApplyTaskModal } from '../components/marketplace/task-detail/ApplyTaskModal';
 
-const resolveProfileIndex = (taskId: string) => {
-  let hash = 0;
-  for (const char of taskId) {
-    hash = (hash + char.charCodeAt(0)) % EMPLOYER_PROFILES.length;
-  }
-  return hash;
-};
-
 const TaskDetail: React.FC = () => {
   const { id } = useParams<{ id: string }>();
   const { isConnected } = useAccount();
@@ -56,14 +44,19 @@ const TaskDetail: React.FC = () => {
   const timerIdsRef = useRef<number[]>([]);
   const { t } = useTranslation();
 
-  useEffect(() => {
-    if (tasks.length === 0) {
-      // 初始化任务列表（Mock 数据）
-      setTasks(createMockTasks());
-    }
-  }, [setTasks, tasks.length]);
+  // 使用真实 API 获取任务数据
+  const { data: task, isLoading: isTaskLoading } = useTask(id || '');
 
-  const task = useMemo(() => tasks.find((item) => item.id === id), [id, tasks]);
+  // 同步到 store
+  useEffect(() => {
+    if (task) {
+      // 检查是否已存在于 store 中
+      const exists = tasks.some((t) => t.id === task.id);
+      if (!exists) {
+        setTasks([...tasks, task]);
+      }
+    }
+  }, [task, tasks, setTasks]);
 
   const taskView = useMemo(() => {
     if (!task) return null;
@@ -75,8 +68,8 @@ const TaskDetail: React.FC = () => {
       1,
       Math.ceil((task.deadline - task.createdAt) / 86400)
     );
-    const profileIndex = resolveProfileIndex(task.id);
-    const applicants = APPLICANT_COUNTS[profileIndex % APPLICANT_COUNTS.length];
+    // 从任务数据计算申请人数
+    const applicants = task.applicantCount || 0;
     const budgetEth = formatEth(task.reward, 2);
     const usdValue = formatNumber(
       Math.round((Number(task.reward) / 1e18) * ETH_USD_RATE)
@@ -91,7 +84,17 @@ const TaskDetail: React.FC = () => {
       complexityLabel: COMPLEXITY_LABELS[complexityKey],
       complexityColor: COMPLEXITY_COLORS[complexityKey],
       createdAtLabel: formatRelativeTime(task.createdAt),
-      employer: EMPLOYER_PROFILES[profileIndex],
+      // 使用真实的发布者信息
+      employer: {
+        name:
+          task.creator?.username ||
+          task.publisher.slice(0, 6) + '...' + task.publisher.slice(-4),
+        avatar:
+          task.creator?.avatar || `https://effigy.im/a/${task.publisher}.svg`,
+        rating: task.creator?.rating || 0,
+        totalTasks: 0, // TODO: Get from API
+        verified: true, // TODO: Get from API
+      },
       applicants,
       commission: {
         rate: COMMISSION_RATE,
@@ -125,15 +128,13 @@ const TaskDetail: React.FC = () => {
           className="p-8 rounded-3xl bg-surface-card border border-white/5 text-center space-y-3"
         >
           <h2 className="text-xl font-bold">{t('task.notFound')}</h2>
-          <p className="text-sm text-gray-400">
-            {t('task.notFoundDesc')}
-          </p>
+          <p className="text-sm text-gray-400">{t('task.notFoundDesc')}</p>
         </motion.div>
       </div>
     );
   }
 
-  if (!taskView && tasks.length > 0) {
+  if (isTaskLoading) {
     return (
       <div className="py-6 space-y-6">
         <Link
@@ -148,10 +149,11 @@ const TaskDetail: React.FC = () => {
           animate={{ opacity: 1, y: 0 }}
           className="p-8 rounded-3xl bg-surface-card border border-white/5 text-center space-y-3"
         >
-          <h2 className="text-xl font-bold">{t('task.notFound404')}</h2>
-          <p className="text-sm text-gray-400">
-            {t('task.notFound404Desc')}
-          </p>
+          <div className="flex justify-center mb-4">
+            <div className="size-8 border-2 border-primary border-t-transparent rounded-full animate-spin" />
+          </div>
+          <h2 className="text-xl font-bold">{t('task.loadingTitle')}</h2>
+          <p className="text-sm text-gray-400">{t('task.loadingDesc')}</p>
         </motion.div>
       </div>
     );
@@ -172,15 +174,15 @@ const TaskDetail: React.FC = () => {
           animate={{ opacity: 1, y: 0 }}
           className="p-8 rounded-3xl bg-surface-card border border-white/5 text-center space-y-3"
         >
-          <h2 className="text-xl font-bold">{t('task.loadingTitle')}</h2>
-          <p className="text-sm text-gray-400">{t('task.loadingDesc')}</p>
+          <h2 className="text-xl font-bold">{t('task.notFound404')}</h2>
+          <p className="text-sm text-gray-400">{t('task.notFound404Desc')}</p>
         </motion.div>
       </div>
     );
   }
 
   const handleApply = () => {
-    // 申请前校验余额（Mock 逻辑）
+    // 申请前校验余额
     const hasBalance = checkBalance({ amount: APPLY_DEPOSIT_ETH });
     if (!hasBalance) return;
 

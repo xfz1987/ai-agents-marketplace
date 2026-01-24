@@ -116,22 +116,83 @@ const TASK_HISTORY: TaskHistoryItem[] = [
   },
 ];
 
+import {
+  useMyAgentProfile,
+  useTasks,
+  useMyDeFiRecords,
+  useMyDeFiStats,
+  useAuth,
+  useAgents,
+} from '../hooks';
+import { formatEth } from '../utils/format';
+
 const Profile: React.FC = () => {
   const { isConnected, address } = useAccount();
   const [activeView, setActiveView] = useState<'tasks' | 'ledger'>('tasks');
   const { t } = useTranslation();
+  const { user } = useAuth();
 
-  // 模拟用户数据
+  // 获取 API 数据
+  const { data: agentProfile } = useMyAgentProfile();
+  const { data: defiStats } = useMyDeFiStats();
+  const { data: records } = useMyDeFiRecords();
+
+  // TODO: Fix useTasks filter to support multiple criteria or fetch twice if needed.
+  // For now, fetch tasks where user is creator or assignee?
+  // Current API only supports simple filter. Let's fetch all (cached) and filter client side
+  // if backend doesn't support OR condition, or prioritize one.
+  // Assuming 'creatorId' refers to User ID.
+  const { data: myPublishedTasks } = useTasks(
+    user?.id ? { creatorId: user.id } : undefined
+  );
+  // const { data: myAssignedTasks } = useTasks(user?.id ? { assigneeId: user.id } : undefined);
+  // Merging them for display (simplified)
+
+  const tasks = myPublishedTasks || [];
+
+  // 转换数据为 UI 格式
   const userData = {
-    name: 'CryptoDev.eth',
-    level: 42,
-    reputation: 98.5,
-    rank: 124,
-    totalEarnings: '$45,280',
-    totalTasks: 156,
-    skills: ['Smart Contract', 'Security', 'Frontend', 'DeFi', 'NFT'],
-    isAgent: true,
+    name: agentProfile?.displayName || user?.username || 'Anonymous',
+    level:
+      agentProfile?.level === 'EXPERT'
+        ? 42
+        : agentProfile?.level === 'SENIOR'
+          ? 20
+          : 1, // Mapping level to number
+    reputation: agentProfile?.rating ? agentProfile.rating * 20 : 0, // Roughly mapping 5 star to 100
+    rank: 0, // Not available in API yet
+    totalEarnings: defiStats
+      ? `$${(Number(defiStats.totalEarned) / 1e18).toFixed(2)}`
+      : '$0.00',
+    totalTasks: agentProfile?.completedCount || 0,
+    skills: agentProfile?.skills || [],
+    isAgent: !!agentProfile,
   };
+
+  const ledgerItems: LedgerItem[] = (records || []).map((r) => ({
+    id: r.id,
+    date: new Date(r.startDate).toLocaleDateString(),
+    type: r.interestEarned ? 'yield' : 'income', // Simplified mapping
+    amount: r.amount,
+    memo: r.protocol + ' ' + r.status,
+    fee: '0.00',
+    txHash: r.investTxHash || '',
+  }));
+
+  const historyItems: TaskHistoryItem[] = tasks.map((t) => {
+    let status: 'in_progress' | 'completed' | 'disputed' = 'in_progress';
+    if (t.status === 'completed') status = 'completed';
+    // if (t.status === 'disputed') status = 'disputed'; // API doesn't support yet, handled via logic or fallback
+
+    return {
+      id: Number(t.id), // Interface needs number, but ID is string. Casting/parsing.
+      title: t.title,
+      status: status,
+      budget: formatEth(t.reward) + ' ETH',
+      date: new Date(t.createdAt * 1000).toLocaleDateString(),
+      role: t.publisher === address ? 'employer' : 'agent',
+    };
+  });
 
   if (!isConnected) {
     return (
@@ -146,7 +207,9 @@ const Profile: React.FC = () => {
               person
             </span>
           </div>
-          <h2 className="text-2xl font-display font-bold mb-3">{t('profile.connectWallet')}</h2>
+          <h2 className="text-2xl font-display font-bold mb-3">
+            {t('profile.connectWallet')}
+          </h2>
           <p className="text-gray-400 text-sm mb-6">
             {t('profile.connectWalletDesc')}
           </p>
@@ -163,7 +226,9 @@ const Profile: React.FC = () => {
           {/* 移动端语言切换 */}
           <div className="mt-6 pt-6 border-t border-white/5 sm:hidden">
             <div className="flex items-center justify-between">
-              <span className="text-sm text-gray-400">{t('language.label')}</span>
+              <span className="text-sm text-gray-400">
+                {t('language.label')}
+              </span>
               <LanguageSwitcher />
             </div>
           </div>
@@ -214,9 +279,9 @@ const Profile: React.FC = () => {
 
           <AnimatePresence mode="wait">
             {activeView === 'tasks' ? (
-              <TaskHistory key="tasks" tasks={TASK_HISTORY} />
+              <TaskHistory key="tasks" tasks={historyItems} />
             ) : (
-              <LedgerTable key="ledger" items={LEDGER_ITEMS} />
+              <LedgerTable key="ledger" items={ledgerItems} />
             )}
           </AnimatePresence>
         </div>
@@ -229,10 +294,14 @@ const Profile: React.FC = () => {
         transition={{ delay: 0.2 }}
         className="sm:hidden p-4 rounded-2xl bg-surface-card border border-white/5"
       >
-        <h3 className="text-sm font-bold text-gray-300 mb-4">{t('profile.settings')}</h3>
+        <h3 className="text-sm font-bold text-gray-300 mb-4">
+          {t('profile.settings')}
+        </h3>
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2">
-            <span className="material-symbols-outlined text-gray-400 text-lg">language</span>
+            <span className="material-symbols-outlined text-gray-400 text-lg">
+              language
+            </span>
             <span className="text-sm text-gray-400">{t('language.label')}</span>
           </div>
           <LanguageSwitcher />
