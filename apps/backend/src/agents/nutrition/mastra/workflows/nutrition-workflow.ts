@@ -53,7 +53,6 @@ const healthAnalysisWithAgentStep = createStep({
       const text = result.text || '';
       const jsonMatch = text.match(/\{[\s\S]*\}/);
       if (jsonMatch) {
-        // eslint-disable-next-line @typescript-eslint/no-unsafe-assignment
         healthData = JSON.parse(jsonMatch[0]);
       } else {
         throw new Error('未找到 JSON 数据');
@@ -218,7 +217,6 @@ ${JSON.stringify(healthData, null, 2)}
       const text = result.text || '';
       const jsonMatch = text.match(/\{[\s\S]*\}/);
       if (jsonMatch) {
-        // eslint-disable-next-line @typescript-eslint/no-unsafe-assignment
         suggestions = JSON.parse(jsonMatch[0]);
       } else {
         throw new Error('未找到 JSON 数据');
@@ -285,14 +283,13 @@ const generateReportStep = createStep({
       userInfo,
       healthAnalysis: healthData,
       dietPlan: {
-        // eslint-disable-next-line @typescript-eslint/no-unsafe-assignment
         breakfast: inputData.breakfast,
-        // eslint-disable-next-line @typescript-eslint/no-unsafe-assignment
+
         lunch: inputData.lunch,
-        // eslint-disable-next-line @typescript-eslint/no-unsafe-assignment
+
         dinner: inputData.dinner,
       },
-      // eslint-disable-next-line @typescript-eslint/no-unsafe-assignment
+
       exercisePlan: inputData.exercise,
       summary: inputData.summary,
       generatedAt: new Date().toISOString(),
@@ -342,7 +339,7 @@ export const nutritionWorkflow = createWorkflow({
   .then(
     USE_AGENT_FOR_ANALYSIS
       ? healthAnalysisWithAgentStep
-      : healthAnalysisDirectStep,
+      : healthAnalysisDirectStep
   )
   .then(generateSuggestionsStep)
   .then(generateReportStep);

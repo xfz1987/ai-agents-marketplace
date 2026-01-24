@@ -2,11 +2,12 @@
  * 金融控制台页面
  * 集成 Aave 理财功能，展示存款、借贷、收益管理
  */
-import React, { useState } from "react";
-import { motion, AnimatePresence } from "framer-motion";
-import { useAccount } from "wagmi";
-import { Link } from "react-router-dom";
-import { useTranslation } from "react-i18next";
+import { useState } from 'react';
+import { motion, AnimatePresence } from 'framer-motion';
+import { useAccount } from 'wagmi';
+import { Link } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
+import { useAaveProducts, useMyDeFiStats } from '../hooks';
 
 interface Asset {
   symbol: string;
@@ -18,94 +19,122 @@ interface Asset {
   collateral: boolean;
 }
 
+// Fallback 静态数据，当 API 失败时使用
 const SUPPLY_ASSETS: Asset[] = [
   {
-    symbol: "USDC",
-    name: "USD Coin",
-    icon: "$",
-    apy: "4.52%",
-    balance: "12,450.00",
-    value: "$12,450.00",
+    symbol: 'USDC',
+    name: 'USD Coin',
+    icon: '$',
+    apy: '4.52%',
+    balance: '12,450.00',
+    value: '$12,450.00',
     collateral: true,
   },
   {
-    symbol: "ETH",
-    name: "Ethereum",
-    icon: "⟠",
-    apy: "3.18%",
-    balance: "2.45",
-    value: "$6,125.00",
+    symbol: 'ETH',
+    name: 'Ethereum',
+    icon: '⟠',
+    apy: '3.18%',
+    balance: '2.45',
+    value: '$6,125.00',
     collateral: true,
   },
   {
-    symbol: "DAI",
-    name: "Dai Stablecoin",
-    icon: "◈",
-    apy: "3.85%",
-    balance: "5,000.00",
-    value: "$5,000.00",
+    symbol: 'DAI',
+    name: 'Dai Stablecoin',
+    icon: '◈',
+    apy: '3.85%',
+    balance: '5,000.00',
+    value: '$5,000.00',
     collateral: true,
   },
 ];
 
 const BORROW_ASSETS: Asset[] = [
   {
-    symbol: "GHO",
-    name: "GHO Token",
-    icon: "🟣",
-    apy: "1.20%",
-    balance: "0.00",
-    value: "$0.00",
+    symbol: 'GHO',
+    name: 'GHO Token',
+    icon: '🟣',
+    apy: '1.20%',
+    balance: '0.00',
+    value: '$0.00',
     collateral: false,
   },
   {
-    symbol: "USDT",
-    name: "Tether USD",
-    icon: "₮",
-    apy: "5.12%",
-    balance: "0.00",
-    value: "$0.00",
+    symbol: 'USDT',
+    name: 'Tether USD',
+    icon: '₮',
+    apy: '5.12%',
+    balance: '0.00',
+    value: '$0.00',
     collateral: false,
   },
 ];
 
 const EARNINGS_HISTORY = [
   {
-    date: "2024-05-20",
-    type: "interest",
-    amount: "+12.45 USDC",
-    source: "USDC Supply",
+    date: '2024-05-20',
+    type: 'interest',
+    amount: '+12.45 USDC',
+    source: 'USDC Supply',
   },
   {
-    date: "2024-05-19",
-    type: "interest",
-    amount: "+0.003 ETH",
-    source: "ETH Supply",
+    date: '2024-05-19',
+    type: 'interest',
+    amount: '+0.003 ETH',
+    source: 'ETH Supply',
   },
   {
-    date: "2024-05-18",
-    type: "transfer",
-    amount: "+1,200 USDC",
-    source: "Task Settlement",
+    date: '2024-05-18',
+    type: 'transfer',
+    amount: '+1,200 USDC',
+    source: 'Task Settlement',
   },
   {
-    date: "2024-05-17",
-    type: "interest",
-    amount: "+8.20 DAI",
-    source: "DAI Supply",
+    date: '2024-05-17',
+    type: 'interest',
+    amount: '+8.20 DAI',
+    source: 'DAI Supply',
   },
 ];
 
+const TOKEN_ICONS: Record<string, string> = {
+  ETH: '⟠',
+  USDT: '₮',
+  USDC: '$',
+  DAI: '◈',
+};
+
 const Finance: React.FC = () => {
   const { isConnected } = useAccount();
-  const [activeTab, setActiveTab] = useState<"supply" | "borrow">("supply");
+  const [activeTab, setActiveTab] = useState<'supply' | 'borrow'>('supply');
   const [showAutoInvest, setShowAutoInvest] = useState(true);
   const { t } = useTranslation();
 
-  // 总资产价值
-  const totalValue = "$23,575.00";
-  const totalEarnings = "+$156.45";
-  const netApy = "+3.45%";
+  // 获取 Aave 产品数据
+  const { data: aaveProducts } = useAaveProducts();
+  const { data: defiStats } = useMyDeFiStats();
+
+  // 将 API 数据转换为显示格式
+  const displayAssets: Asset[] =
+    aaveProducts?.map((product) => ({
+      symbol: product.token,
+      name: product.name,
+      icon: TOKEN_ICONS[product.token] || '🔷',
+      apy: `${product.supplyApy.toFixed(2)}%`,
+      balance: '0.00', // 真实余额需要从钱包获取
+      value: '$0.00',
+      collateral: true,
+    })) || SUPPLY_ASSETS;
+
+  // 统计数据
+  const totalValue = defiStats
+    ? `$${(Number(defiStats.totalInvested) / 1e18).toFixed(2)}`
+    : '$23,575.00';
+  const totalEarnings = defiStats
+    ? `+$${(Number(defiStats.totalEarned) / 1e18).toFixed(2)}`
+    : '+$156.45';
+  const netApy = defiStats ? `+${defiStats.averageApy.toFixed(2)}%` : '+3.45%';
 
   if (!isConnected) {
     return (
@@ -120,7 +149,9 @@ const Finance: React.FC = () => {
               savings
             </span>
           </div>
-          <h2 className="text-2xl font-display font-bold mb-3">{t('finance.connectWallet')}</h2>
+          <h2 className="text-2xl font-display font-bold mb-3">
+            {t('finance.connectWallet')}
+          </h2>
           <p className="text-gray-400 text-sm mb-6">
             {t('finance.connectWalletDesc')}
           </p>
@@ -160,21 +191,21 @@ const Finance: React.FC = () => {
         </div>
         <div className="flex p-1 bg-surface-dark rounded-xl border border-white/5">
           <button
-            onClick={() => setActiveTab("supply")}
+            onClick={() => setActiveTab('supply')}
             className={`px-4 py-2 rounded-lg text-xs font-bold transition-all ${
-              activeTab === "supply"
-                ? "bg-primary text-background-dark"
-                : "text-gray-500"
+              activeTab === 'supply'
+                ? 'bg-primary text-background-dark'
+                : 'text-gray-500'
             }`}
           >
             {t('finance.supply')}
           </button>
           <button
-            onClick={() => setActiveTab("borrow")}
+            onClick={() => setActiveTab('borrow')}
             className={`px-4 py-2 rounded-lg text-xs font-bold transition-all ${
-              activeTab === "borrow"
-                ? "bg-primary text-background-dark"
-                : "text-gray-500"
+              activeTab === 'borrow'
+                ? 'bg-primary text-background-dark'
+                : 'text-gray-500'
             }`}
           >
             {t('finance.borrow')}
@@ -238,7 +269,9 @@ const Finance: React.FC = () => {
         >
           <div className="flex items-center justify-between mb-8">
             <h3 className="text-sm font-bold uppercase tracking-wider text-gray-400">
-              {activeTab === "supply" ? t('finance.yourSupply') : t('finance.borrowableAssets')}
+              {activeTab === 'supply'
+                ? t('finance.yourSupply')
+                : t('finance.borrowableAssets')}
             </h3>
             <button className="px-3 py-1.5 rounded-lg bg-surface-dark border border-white/10 text-xs font-bold text-gray-400 hover:text-white transition-colors">
               {t('common.addAsset')}
@@ -247,7 +280,7 @@ const Finance: React.FC = () => {
 
           <div className="space-y-4">
             <AnimatePresence mode="wait">
-              {(activeTab === "supply" ? SUPPLY_ASSETS : BORROW_ASSETS).map(
+              {(activeTab === 'supply' ? displayAssets : BORROW_ASSETS).map(
                 (asset, i) => (
                   <motion.div
                     key={asset.symbol}
@@ -290,10 +323,12 @@ const Finance: React.FC = () => {
                       </div>
                       <div className="flex items-center gap-2">
                         <button className="px-4 py-2 rounded-lg bg-primary/10 border border-primary/30 text-primary text-xs font-bold hover:bg-primary hover:text-background-dark transition-all">
-                          {activeTab === "supply" ? t('finance.deposit') : t('finance.borrowAction')}
+                          {activeTab === 'supply'
+                            ? t('finance.deposit')
+                            : t('finance.borrowAction')}
                         </button>
-                        {activeTab === "supply" &&
-                          parseFloat(asset.balance.replace(",", "")) > 0 && (
+                        {activeTab === 'supply' &&
+                          parseFloat(asset.balance.replace(',', '')) > 0 && (
                             <button className="px-3 py-2 rounded-lg bg-white/5 text-xs font-bold text-gray-400 hover:text-white transition-all">
                               {t('finance.withdraw')}
                             </button>
@@ -313,7 +348,9 @@ const Finance: React.FC = () => {
                 info
               </span>
               <div>
-                <p className="text-sm font-bold">{t('finance.feeExplanation')}</p>
+                <p className="text-sm font-bold">
+                  {t('finance.feeExplanation')}
+                </p>
                 <p className="text-[10px] text-gray-500 mt-1">
                   {t('finance.feeExplanationDesc')}
                 </p>
@@ -376,11 +413,13 @@ const Finance: React.FC = () => {
               {t('finance.autoInvestDesc')}
             </p>
             <div className="flex items-center justify-between p-3 rounded-xl bg-background-dark/50 border border-white/5">
-              <span className="text-xs font-bold">{t('finance.enableAutoInvest')}</span>
+              <span className="text-xs font-bold">
+                {t('finance.enableAutoInvest')}
+              </span>
               <button
                 onClick={() => setShowAutoInvest(!showAutoInvest)}
                 className={`w-10 h-5 rounded-full relative p-1 transition-colors ${
-                  showAutoInvest ? "bg-primary" : "bg-gray-600"
+                  showAutoInvest ? 'bg-primary' : 'bg-gray-600'
                 }`}
               >
                 <motion.div

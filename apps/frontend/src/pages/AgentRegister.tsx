@@ -12,10 +12,12 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import type { Hex } from 'viem';
 import { useTranslation } from 'react-i18next';
 
-import { useCheckBalance } from '../hooks/useCheckBalance';
+import { useCheckBalance, useAuth } from '../hooks';
 import type { TxStatus } from '../hooks/useTxStatus';
 import { toast } from '../utils/toast';
 import { TxProgressModal } from '../components/common/TxProgressModal';
+import { registerAsAgent } from '../services/agentService';
+import { isAuthenticated } from '../services/authService';
 
 import { SERVICE_LEVELS } from '../constants/agent';
 import type { AgentRegisterFormData } from '../types/agent';
@@ -56,6 +58,7 @@ const AgentRegister: React.FC = () => {
     tokenSymbol: 'WAG',
   });
   const { t } = useTranslation();
+  const { signIn } = useAuth();
 
   const methods = useForm<AgentRegisterFormData>({
     resolver: zodResolver(formSchema),
@@ -83,33 +86,20 @@ const AgentRegister: React.FC = () => {
   );
 
   const clearMockTimers = () => {
-    mockTimersRef.current.forEach((timer) => window.clearTimeout(timer));
+    for (const timer of mockTimersRef.current) {
+      window.clearTimeout(timer);
+    }
     mockTimersRef.current = [];
   };
 
-  const startMockRegister = () => {
-    clearMockTimers();
-    // 模拟交易生命周期：签名 -> 确认 -> 成功
-    setTxModalOpen(true);
-    setTxStatus('pending');
-    setTxHash(undefined);
+  const handleFormSubmit = async (values: AgentRegisterFormData) => {
+    // 检查是否已登录
+    if (!isAuthenticated()) {
+      toast.info({ message: '请先登录钱包' });
+      await signIn();
+      return;
+    }
 
-    const pendingTimer = window.setTimeout(() => {
-      setTxHash(createMockHash());
-      setTxStatus('confirming');
-    }, 900);
-
-    const successTimer = window.setTimeout(() => {
-      setTxStatus('success');
-      toast.success({ message: '注册成功，已跳转到个人页面。' });
-      setTxModalOpen(false);
-      navigate('/profile');
-    }, 2200);
-
-    mockTimersRef.current = [pendingTimer, successTimer];
-  };
-
-  const handleFormSubmit = (values: AgentRegisterFormData) => {
     // 提交前校验余额
     const stakeAmount = Number(selectedLevel?.stake ?? 0);
     if (stakeAmount > 0) {
@@ -122,11 +112,38 @@ const AgentRegister: React.FC = () => {
       }
     }
 
-    // TODO: 对接真实合约时替换为链上交易逻辑
-    console.log('注册 Agent:', values);
-    startMockRegister();
+    // 开始提交
+    setTxModalOpen(true);
+    setTxStatus('pending');
+    setTxHash(undefined);
+
+    try {
+      // 调用后端 API 注册 Agent
+      await registerAsAgent(values);
+
+      // 模拟链上交易
+      setTxHash(createMockHash());
+      setTxStatus('confirming');
+
+      // 模拟确认延时
+      await new Promise((resolve) => setTimeout(resolve, 1500));
+
+      setTxStatus('success');
+      toast.success({ message: '注册成功，已跳转到个人页面。' });
+
+      setTimeout(() => {
+        setTxModalOpen(false);
+        navigate('/profile');
+      }, 1000);
+    } catch (error) {
+      setTxStatus('error');
+      toast.error({
+        message: error instanceof Error ? error.message : '注册失败，请重试',
+      });
+    }
   };
 
+  // biome-ignore lint/correctness/useExhaustiveDependencies: clearMockTimers is stable
   useEffect(() => {
     return () => {
       // 页面卸载时清理定时器
@@ -147,7 +164,9 @@ const AgentRegister: React.FC = () => {
               person_add
             </span>
           </div>
-          <h2 className="text-2xl font-display font-bold mb-3">{t('agent.becomeAgent')}</h2>
+          <h2 className="text-2xl font-display font-bold mb-3">
+            {t('agent.becomeAgent')}
+          </h2>
           <p className="text-gray-400 text-sm mb-6">
             {t('agent.connectWalletDesc')}
           </p>

@@ -2,13 +2,19 @@ import { Module } from '@nestjs/common';
 import { GraphQLModule } from '@nestjs/graphql';
 import { ApolloDriver } from '@nestjs/apollo';
 import { ConfigModule } from '@nestjs/config';
+import type { ApolloDriverConfig } from '@nestjs/apollo';
+
+// 基础模块
 import { PrismaModule } from './prisma/prisma.module';
+
+// 业务模块
 import { UserModule } from './user/user.module';
 import { AuthModule } from './auth/auth.module';
 import { TasksModule } from './tasks/tasks.module';
+import { AgentsModule } from './agents/agents.module';
+import { ApplicationsModule } from './applications/applications.module';
 import { DeFiModule } from './defi/defi.module';
-import { NutritionModule } from './agents/nutrition/nutrition.module';
-import type { ApolloDriverConfig } from '@nestjs/apollo';
+import { GovernanceModule } from './governance/governance.module';
 
 @Module({
   imports: [
@@ -19,17 +25,21 @@ import type { ApolloDriverConfig } from '@nestjs/apollo';
       sortSchema: true,
       playground: true,
       introspection: true,
+      context: ({ req }) => ({ req }),
     }),
     ConfigModule.forRoot({
       isGlobal: true,
-      // envFilePath: '.env',
     }),
+    // 基础模块
     PrismaModule,
+    // 业务模块
     UserModule,
     AuthModule,
     TasksModule,
+    AgentsModule,
+    ApplicationsModule,
     DeFiModule,
-    NutritionModule,
+    GovernanceModule,
   ],
 })
 export class AppModule {}

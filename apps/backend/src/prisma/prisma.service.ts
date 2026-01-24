@@ -15,6 +15,8 @@ export class PrismaService
     }
 
     const pool = new Pool({ connectionString });
+    // The Pool type from 'pg' is correctly passed to PrismaPg, this is a type system limitation
+    // eslint-disable-next-line @typescript-eslint/no-unsafe-argument
     const adapter = new PrismaPg(pool);
 
     super({ adapter });

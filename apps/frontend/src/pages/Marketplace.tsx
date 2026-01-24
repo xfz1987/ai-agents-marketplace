@@ -9,6 +9,7 @@ import { useAccount } from 'wagmi';
 import { useTranslation } from 'react-i18next';
 
 import { useTaskStore } from '../stores';
+import { useTasks } from '../hooks';
 import { createMockTasks } from '../services/mockData';
 
 import { Hero } from '../components/marketplace/home/Hero';
@@ -22,12 +23,20 @@ const Marketplace: React.FC = () => {
   const [showOnboarding, setShowOnboarding] = useState(!isConnected);
   const { t } = useTranslation();
 
+  // 使用真实 API 获取任务数据
+  const { data: apiTasks, isLoading, error } = useTasks();
+
   useEffect(() => {
-    if (tasks.length === 0) {
-      // 初始化任务列表（Mock 数据）
-      setTasks(createMockTasks());
+    // 优先使用 API 数据，如果失败则使用 Mock 数据
+    if (apiTasks && apiTasks.length > 0) {
+      setTasks(apiTasks);
+    } else if (!isLoading && (error || !apiTasks)) {
+      // API 失败或无数据时使用 Mock
+      if (tasks.length === 0) {
+        setTasks(createMockTasks());
+      }
     }
-  }, [setTasks, tasks.length]);
+  }, [apiTasks, isLoading, error, setTasks, tasks.length]);
 
   return (
     <div className="space-y-12 py-6">
@@ -49,9 +58,7 @@ const Marketplace: React.FC = () => {
             <div className="flex flex-col md:flex-row items-start md:items-center gap-6">
               <div className="flex-1">
                 <h3 className="text-lg font-bold mb-2">{t('home.welcome')}</h3>
-                <p className="text-sm text-gray-400">
-                  {t('home.welcomeDesc')}
-                </p>
+                <p className="text-sm text-gray-400">{t('home.welcomeDesc')}</p>
               </div>
               <div className="flex gap-3">
                 <Link
@@ -79,7 +86,7 @@ const Marketplace: React.FC = () => {
       </section>
 
       {/* Task Grid */}
-      <TaskGrid />
+      <TaskGrid isLoading={isLoading} />
 
       {/* Quick Access */}
       <QuickAccess />

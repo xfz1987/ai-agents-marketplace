@@ -25,7 +25,6 @@ export class AuthService {
       user = await this.userService.updateNonce(user.id);
     }
 
-    // eslint-disable-next-line @typescript-eslint/no-non-null-assertion
     return { nonce: user.nonce!, isNewUser };
   }
 
@@ -43,7 +42,7 @@ export class AuthService {
     let recoveredAddress: string;
     try {
       recoveredAddress = verifyMessage(user.nonce, signature);
-    } catch (error) {
+    } catch {
       throw new UnauthorizedException('Invalid signature format');
     }
 

@@ -18,7 +18,7 @@ export class NutritionService {
     const apiKey = this.configService.get<string>('OPENAI_API_KEY');
     if (!apiKey) {
       this.logger.warn(
-        'OPENAI_API_KEY is not set in environment variables. Workflow may fail.',
+        'OPENAI_API_KEY is not set in environment variables. Workflow may fail.'
       );
     } else {
       // 将环境变量设置到 process.env，供 Mastra workflow 使用
@@ -32,7 +32,7 @@ export class NutritionService {
       this.validateInput(input);
 
       this.logger.log(
-        `Starting nutrition analysis for user: ${JSON.stringify(input)}`,
+        `Starting nutrition analysis for user: ${JSON.stringify(input)}`
       );
 
       // 获取 workflow
@@ -80,7 +80,7 @@ export class NutritionService {
         throw error;
       }
       throw new InternalServerErrorException(
-        error instanceof Error ? error.message : 'Unknown error occurred',
+        error instanceof Error ? error.message : 'Unknown error occurred'
       );
     }
   }

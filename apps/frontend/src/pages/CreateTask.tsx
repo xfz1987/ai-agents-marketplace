@@ -149,15 +149,28 @@ const CreateTask: React.FC = () => {
       return;
     }
 
+    // 检查是否已登录
+    const { isAuthenticated } = await import('../services/authService');
+    if (!isAuthenticated()) {
+      toast.error({ message: '请先连接钱包并登录' });
+      return;
+    }
+
     toast.info({ message: '任务提交中，请稍候...' });
 
-    // 模拟提交过程
-    await new Promise((resolve) => {
-      setTimeout(resolve, 1200);
-    });
+    try {
+      // 调用后端 API 创建任务
+      const { createTask } = await import('../services/taskService');
+      await createTask(data);
 
-    toast.success({ message: '任务发布成功，正在跳转市场页。' });
-    navigate('/');
+      toast.success({ message: '任务发布成功，正在跳转市场页。' });
+      navigate('/');
+    } catch (error) {
+      toast.error({
+        message:
+          error instanceof Error ? error.message : '任务发布失败，请重试',
+      });
+    }
   };
 
   if (!isConnected) {
@@ -173,7 +186,9 @@ const CreateTask: React.FC = () => {
               account_balance_wallet
             </span>
           </div>
-          <h2 className="text-2xl font-display font-bold mb-3">{t('common.connectWallet')}</h2>
+          <h2 className="text-2xl font-display font-bold mb-3">
+            {t('common.connectWallet')}
+          </h2>
           <p className="text-gray-400 text-sm mb-6">
             {t('createTask.connectWalletDesc')}
           </p>
@@ -205,7 +220,9 @@ const CreateTask: React.FC = () => {
             </span>
             {t('common.backToMarket')}
           </Link>
-          <h1 className="text-3xl font-display font-black">{t('createTask.title')}</h1>
+          <h1 className="text-3xl font-display font-black">
+            {t('createTask.title')}
+          </h1>
           <p className="text-gray-400 mt-1">{t('createTask.subtitle')}</p>
         </div>
 
