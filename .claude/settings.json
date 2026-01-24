@@ -2,6 +2,7 @@
   "permissions": {
     "allow": [
       "Bash(npm run *)",
+      "Bash(pnpm *)",
       "Bash(git status)",
       "Bash(git diff *)",
       "Bash(git log *)",
@@ -15,7 +16,8 @@
       "Bash(echo *)",
       "Read(*)",
       "Write(.agent/*)",
-      "Write(src/*)",
+      "Write(apps/*)",
+      "Write(packages/*)",
       "Write(docs/*)",
       "Write(e2e/*)",
       "Write(contracts/*)"
@@ -34,12 +36,20 @@
     "enabled": [
       "web3-development",
       "react-typescript",
+      "nestjs-backend",
+      "solidity-contracts",
       "frontend-design",
       "systematic-debugging",
       "webapp-testing"
     ]
   },
   "context": {
-    "include": ["CLAUDE.md", "README.md", "package.json", "tsconfig.json"]
+    "include": [
+      "CLAUDE.md",
+      "README.md",
+      "package.json",
+      "tsconfig.json",
+      "PRD.md"
+    ]
   }
 }

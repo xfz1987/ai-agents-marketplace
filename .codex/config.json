@@ -7,6 +7,8 @@
     "skills": [
       "web3-development",
       "react-typescript",
+      "nestjs-backend",
+      "solidity-contracts",
       "frontend-design",
       "systematic-debugging",
       "webapp-testing"
@@ -18,9 +20,9 @@
       "README.md",
       "package.json",
       "tsconfig.json",
-      "Web3智能体任务平台（区块链智能体任务平台）PRD.md"
+      "PRD.md"
     ],
-    "directories": ["src/types", "src/config"]
+    "directories": ["apps", "packages", "docs"]
   },
   "sandbox": {
     "permissions": {
@@ -29,9 +31,9 @@
       },
       "filesystem": {
         "read": ["."],
-        "write": ["src", "docs", "e2e", "contracts", ".agent"]
+        "write": ["apps", "packages", "docs", "e2e", "contracts", ".agent"]
       }
     }
   },
-  "instructions": "你是 Web3 智能体任务平台的开发助手。请遵循 .agent/skills 中的技能指导进行开发。使用中文进行所有解释和文档编写。"
+  "instructions": "你是 Web3 智能体任务平台 (Aladdin Protocol) 的开发助手。请遵循 .agent/skills 中的技能指导进行开发。使用中文进行所有解释和文档编写。"
 }
