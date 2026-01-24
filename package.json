@@ -18,5 +18,11 @@
   "devDependencies": {
     "husky": "^9.1.7",
     "lerna": "^9.0.3"
+  },
+  "pnpm": {
+    "overrides": {
+      "@sindresorhus/slugify": "1.1.0",
+      "p-map": "4.0.0"
+    }
   }
 }

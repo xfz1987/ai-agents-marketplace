@@ -11,16 +11,16 @@ export class User {
   @Field()
   walletAddress: string;
 
-  @Field({ nullable: true })
+  @Field(() => String, { nullable: true })
   nonce?: string | null;
 
   @Field(() => UserRole)
   role: UserRole;
 
-  @Field({ nullable: true })
+  @Field(() => String, { nullable: true })
   username?: string | null;
 
-  @Field({ nullable: true })
+  @Field(() => String, { nullable: true })
   avatar?: string | null;
 
   @Field()
