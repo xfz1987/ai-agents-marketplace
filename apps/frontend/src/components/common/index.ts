@@ -1,2 +1,7 @@
-export { default as Loading } from './Loading';
-export { default as PageNotFoundView } from './PageNotFoundView';
+/**
+ * 通用组件索引文件
+ */
+
+export { WalletButton } from "./WalletButton";
+export { Toast } from "./Toast";
+export { TxProgressModal } from "./TxProgressModal";

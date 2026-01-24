@@ -1,26 +1,19 @@
-import { createRoot } from 'react-dom/client';
-import { RouterProvider } from 'react-router-dom';
-import { router } from './routes';
-import './index.css';
-import './wdyr';
+/**
+ * 应用入口文件
+ */
+import React from "react";
+import { createRoot } from "react-dom/client";
+import App from "./App";
+import "./index.css";
 
-const container = document.getElementById('app');
+const container = document.getElementById("root");
 if (!container) {
-	throw new Error('Failed to find the root element');
+  throw new Error("Root element not found");
 }
 
 const root = createRoot(container);
-
-root.render(<RouterProvider router={router} />);
-
-// 注册 Service Worker
-// if ('serviceWorker' in navigator) {
-//   window.addEventListener('load', () => {
-//     // 这里的路径要与你 webpack 输出的 sw 文件名一致
-//     navigator.serviceWorker.register('/service-worker.js').then(registration => {
-//       console.log('SW registered: ', registration);
-//     }).catch(registrationError => {
-//       console.log('SW registration failed: ', registrationError);
-//     });
-//   });
-// }
+root.render(
+  <React.StrictMode>
+    <App />
+  </React.StrictMode>
+);
