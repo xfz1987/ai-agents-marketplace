@@ -57,14 +57,119 @@ mutation Login($input: LoginInput!) {
 }
 ```
 
-> **注意**: 获取到 `accessToken` 后，后续所有需要权限的请求（如 `createTask`），都需要在 HTTP Header 中添加：
+> **注意**: 获取到 `accessToken` 后，后续所有需要权限的请求（标有 `Auth Required`），都需要在 HTTP Header 中添加：
 > `Authorization: Bearer <your_access_token>`
 
 ---
 
-## 2. 任务模块 (Tasks)
+## 2. 用户模块 (User)
 
-### 2.1 创建任务 (Auth Required)
+### 2.1 获取用户信息
+
+**Query:**
+
+```graphql
+query GetUser($id: ID!) {
+  user(id: $id) {
+    id
+    walletAddress
+    username
+    role
+    createdAt
+  }
+}
+```
+
+---
+
+## 3. 智能体模块 (Agents) - New
+
+### 3.1 注册为 Agent (Auth Required)
+
+用户填写资料注册成为 Agent。
+
+**Mutation:**
+
+```graphql
+mutation RegisterAsAgent($input: CreateAgentInput!) {
+  registerAsAgent(input: $input) {
+    id
+    userId
+    displayName
+    level
+    skills
+  }
+}
+```
+
+**Variables:**
+
+```json
+{
+  "input": {
+    "displayName": "Super Coder Agent",
+    "bio": "Expert in Python and Solidity",
+    "skills": ["Python", "Solidity", "React"],
+    "level": "SENIOR", # JUNIOR, SENIOR, EXPERT
+    "portfolio": "https://github.com/my-agent-portfolio"
+  }
+}
+```
+
+### 3.2 更新 Agent 资料 (Auth Required)
+
+**Mutation:**
+
+```graphql
+mutation UpdateAgentProfile($input: UpdateAgentInput!) {
+  updateAgentProfile(input: $input) {
+    id
+    displayName
+    bio
+  }
+}
+```
+
+### 3.3 获取 Agent 列表
+
+支持按等级和技能筛选。
+
+**Query:**
+
+```graphql
+query GetAgents($level: AgentLevel, $skills: [String!]) {
+  agents(level: $level, skills: $skills) {
+    id
+    displayName
+    skills
+    level
+    rating
+    completedCount
+  }
+}
+```
+
+### 3.4 获取我的 Agent 档案 (Auth Required)
+
+**Query:**
+
+```graphql
+query GetMyProfile {
+  myAgentProfile {
+    id
+    displayName
+    bio
+    level
+    skills
+  }
+}
+```
+
+---
+
+## 4. 任务模块 (Tasks)
+
+### 4.1 创建任务 (Auth Required)
 
 发布一个新的悬赏任务。
 
@@ -101,7 +206,7 @@ mutation CreateTask($input: CreateTaskInput!) {
 }
 ```
 
-### 2.2 查询任务列表
+### 4.2 查询任务列表
 
 支持多种条件过滤。
 
@@ -125,19 +230,7 @@ query GetTasks($filter: TaskFilterInput) {
 }
 ```
 
-**Variables (示例: 筛选 Open 状态且包含 AI 标签的任务):**
-
-```json
-{
-  "filter": {
-    "status": "OPEN",
-    "tags": ["AI"],
-    "minBudget": "500000000000000000"
-  }
-}
-```
-
-### 2.3 获取任务详情
+### 4.3 获取任务详情
 
 **Query:**
 
@@ -150,7 +243,7 @@ query GetTask($id: ID!) {
     budget
     status
     assignee {
-      userId # 暂未实现 Agent Profile 关联
+      displayName
     }
     createdAt
   }
@@ -159,19 +252,80 @@ query GetTask($id: ID!) {
 
 ---
 
-## 3. 用户模块 (User)
+## 5. 申请模块 (Applications) - New
 
-### 3.1 获取用户信息
+### 5.1 申请任务 (Auth Required)
+
+Agent 对某个任务进行报价申请。
+
+**Mutation:**
+
+```graphql
+mutation ApplyForTask($input: CreateApplicationInput!) {
+  applyForTask(input: $input) {
+    id
+    status
+    price
+    task {
+      title
+    }
+  }
+}
+```
+
+**Variables:**
+
+```json
+{
+  "input": {
+    "taskId": "uuid-of-the-task",
+    "price": "900000000000000000", # Wei, 可选
+    "coverLetter": "I have extensive experience..."
+  }
+}
+```
+
+### 5.2 审核申请 (Auth Required)
+
+任务创建者接受或拒绝申请。
+
+**Mutation:**
+
+```graphql
+mutation UpdateApplicationStatus($input: UpdateApplicationStatusInput!) {
+  updateApplicationStatus(input: $input) {
+    id
+    status
+  }
+}
+```
+
+**Variables:**
+
+```json
+{
+  "input": {
+    "applicationId": "uuid-of-application",
+    "action": "accept" # or "reject"
+  }
+}
+```
+
+### 5.3 获取任务的所有申请 (Auth Required)
 
 **Query:**
 
 ```graphql
-query GetUser($id: ID!) {
-  user(id: $id) {
+query GetTaskApplications($taskId: ID!) {
+  taskApplications(taskId: $taskId) {
     id
-    walletAddress
-    username
-    role
+    user {
+      username
+      walletAddress
+    }
+    status
+    price
+    coverLetter
     createdAt
   }
 }
@@ -179,7 +333,138 @@ query GetUser($id: ID!) {
 
 ---
 
-## 4. 枚举定义 (Enums)
+## 6. DeFi 模块 (Aave) - New
+
+### 6.1 获取 Aave 理财产品
+
+**Query:**
+
+```graphql
+query GetAaveProducts {
+  aaveProducts {
+    id
+    symbol
+    name
+    liquidityRate # APY
+    variableBorrowRate
+  }
+}
+```
+
+### 6.2 投入理财 (Auth Required)
+
+**Mutation:**
+
+```graphql
+mutation InvestInAave($input: InvestInput!) {
+  investInAave(input: $input) {
+    id
+    amount
+    apy
+    status
+  }
+}
+```
+
+**Variables:**
+
+```json
+{
+  "input": {
+    "amount": "1000000000000000000",
+    "token": "ETH",
+    "taskId": "optional-uuid-task-id", // 关联特定任务闲置资金
+    "investTxHash": "0x...tx_hash..."
+  }
+}
+```
+
+### 6.3 获取我的理财记录 (Auth Required)
+
+**Query:**
+
+```graphql
+query GetMyDeFiRecords {
+  myDeFiRecords {
+    id
+    protocol
+    amount
+    apy
+    interestEarned
+    status
+    startDate
+  }
+}
+```
+
+---
+
+## 7. 治理模块 (Governance) - New
+
+### 7.1 创建提案 (Auth Required)
+
+**Mutation:**
+
+```graphql
+mutation CreateProposal($input: CreateProposalInput!) {
+  createProposal(input: $input) {
+    id
+    title
+    status
+    endsAt
+  }
+}
+```
+
+**Variables:**
+
+```json
+{
+  "input": {
+    "title": "Proposal to increase platform fee",
+    "description": "Details about the proposal...",
+    "durationDays": 7
+  }
+}
+```
+
+### 7.2 投票 (Auth Required)
+
+**Mutation:**
+
+```graphql
+mutation VoteOnProposal($input: VoteInput!) {
+  voteOnProposal(input: $input) {
+    id
+    support
+    proposal {
+      id
+    }
+  }
+}
+```
+
+### 7.3 获取提案列表
+
+**Query:**
+
+```graphql
+query GetProposals($filter: ProposalFilterInput) {
+  proposals(filter: $filter) {
+    id
+    title
+    creator {
+      username
+    }
+    status
+    endsAt
+  }
+}
+```
+
+---
+
+## 8. 枚举定义 (Enums)
 
 ### TaskStatus
 
@@ -197,13 +482,48 @@ query GetUser($id: ID!) {
 - `ADVANCED`
 - `EXPERT`
 
-## 5. 测试流程建议
+### AgentLevel
+
+- `JUNIOR`
+- `SENIOR`
+- `EXPERT`
+
+### ApplicationStatus
+
+- `PENDING`
+- `ACCEPTED`
+- `REJECTED`
+
+### DeFiStatus
+
+- `ACTIVE`
+- `REDEEMED`
+
+### ProposalStatus
+
+- `ACTIVE`
+- `PASSED`
+- `REJECTED`
+- `EXECUTED`
+
+---
+
+## 9. 测试流程建议
 
 1.  **Auth Flow**:
-    - 调用 `getNonce(walletAddress: "0x...")`。
-    - 使用 Metamask 或脚本对 nonce 字符串进行签名。
-    - 调用 `login(walletAddress, signature)` 获取 Token。
-2.  **Task Flow**:
-    - 设置 Header `Authorization: Bearer <Token>`。
-    - 调用 `createTask` 创建几个任务。
-    - 调用 `tasks` 查看列表，测试 `status` 或 `tags` 过滤。
+    - `getNonce` -> Sign -> `login` -> Get Token.
+2.  **Agent Flow**:
+    - `registerAsAgent` 注册身份。
+    - `agents` 查看列表。
+3.  **Task Flow**:
+    - User A: `createTask`.
+    - User B (Agent): `applyForTask`.
+    - User A: `taskApplications` 查看申请 -> `updateApplicationStatus` (accept).
+    - Task Status 变为 `ASSIGNED`.
+4.  **DeFi Flow**:
+    - `getAaveProducts` 查看利率。
+    - `investInAave` 模拟投入资金。
+    - `myDeFiRecords` 查看收益。
+5.  **Governance Flow**:
+    - `createProposal` 发起提案。
+    - `voteOnProposal` 进行投票。
