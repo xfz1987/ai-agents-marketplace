@@ -6,6 +6,7 @@ import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { useParams, Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { useAccount } from 'wagmi';
+import { useTranslation } from 'react-i18next';
 
 import {
   createMockTasks,
@@ -51,8 +52,9 @@ const TaskDetail: React.FC = () => {
   const [applicationMessage, setApplicationMessage] = useState('');
   const [txOpen, setTxOpen] = useState(false);
   const [txStatus, setTxStatus] = useState<TxStatus>('idle');
-  const [txMessage, setTxMessage] = useState('等待发起交易');
+  const [txMessage, setTxMessage] = useState('');
   const timerIdsRef = useRef<number[]>([]);
+  const { t } = useTranslation();
 
   useEffect(() => {
     if (tasks.length === 0) {
@@ -115,16 +117,16 @@ const TaskDetail: React.FC = () => {
           className="inline-flex items-center gap-2 text-sm text-gray-500 hover:text-primary transition-colors"
         >
           <span className="material-symbols-outlined text-sm">arrow_back</span>{' '}
-          返回市场
+          {t('common.backToMarket')}
         </Link>
         <motion.div
           initial={{ opacity: 0, y: 10 }}
           animate={{ opacity: 1, y: 0 }}
           className="p-8 rounded-3xl bg-surface-card border border-white/5 text-center space-y-3"
         >
-          <h2 className="text-xl font-bold">任务不存在</h2>
+          <h2 className="text-xl font-bold">{t('task.notFound')}</h2>
           <p className="text-sm text-gray-400">
-            未找到对应任务 ID，请返回市场重新选择。
+            {t('task.notFoundDesc')}
           </p>
         </motion.div>
       </div>
@@ -139,16 +141,16 @@ const TaskDetail: React.FC = () => {
           className="inline-flex items-center gap-2 text-sm text-gray-500 hover:text-primary transition-colors"
         >
           <span className="material-symbols-outlined text-sm">arrow_back</span>{' '}
-          返回市场
+          {t('common.backToMarket')}
         </Link>
         <motion.div
           initial={{ opacity: 0, y: 10 }}
           animate={{ opacity: 1, y: 0 }}
           className="p-8 rounded-3xl bg-surface-card border border-white/5 text-center space-y-3"
         >
-          <h2 className="text-xl font-bold">404 · 任务不存在</h2>
+          <h2 className="text-xl font-bold">{t('task.notFound404')}</h2>
           <p className="text-sm text-gray-400">
-            该任务可能已下架或被删除，请返回市场查看其他任务。
+            {t('task.notFound404Desc')}
           </p>
         </motion.div>
       </div>
@@ -163,15 +165,15 @@ const TaskDetail: React.FC = () => {
           className="inline-flex items-center gap-2 text-sm text-gray-500 hover:text-primary transition-colors"
         >
           <span className="material-symbols-outlined text-sm">arrow_back</span>{' '}
-          返回市场
+          {t('common.backToMarket')}
         </Link>
         <motion.div
           initial={{ opacity: 0, y: 10 }}
           animate={{ opacity: 1, y: 0 }}
           className="p-8 rounded-3xl bg-surface-card border border-white/5 text-center space-y-3"
         >
-          <h2 className="text-xl font-bold">任务加载中</h2>
-          <p className="text-sm text-gray-400">正在同步任务数据，请稍候。</p>
+          <h2 className="text-xl font-bold">{t('task.loadingTitle')}</h2>
+          <p className="text-sm text-gray-400">{t('task.loadingDesc')}</p>
         </motion.div>
       </div>
     );
@@ -211,7 +213,7 @@ const TaskDetail: React.FC = () => {
         className="inline-flex items-center gap-2 text-sm text-gray-500 hover:text-primary transition-colors"
       >
         <span className="material-symbols-outlined text-sm">arrow_back</span>{' '}
-        返回市场
+        {t('common.backToMarket')}
       </Link>
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">

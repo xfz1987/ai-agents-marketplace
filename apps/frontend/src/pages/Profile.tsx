@@ -6,6 +6,7 @@ import React, { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useAccount } from 'wagmi';
 import { Link } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 
 import { ProfileHeader } from '../components/profile/ProfileHeader';
 import { TaskHistory } from '../components/profile/TaskHistory';
@@ -117,6 +118,7 @@ const TASK_HISTORY: TaskHistoryItem[] = [
 const Profile: React.FC = () => {
   const { isConnected, address } = useAccount();
   const [activeView, setActiveView] = useState<'tasks' | 'ledger'>('tasks');
+  const { t } = useTranslation();
 
   // 模拟用户数据
   const userData = {
@@ -143,9 +145,9 @@ const Profile: React.FC = () => {
               person
             </span>
           </div>
-          <h2 className="text-2xl font-display font-bold mb-3">连接钱包</h2>
+          <h2 className="text-2xl font-display font-bold mb-3">{t('profile.connectWallet')}</h2>
           <p className="text-gray-400 text-sm mb-6">
-            连接您的 Web3 钱包以查看个人中心和账单记录。
+            {t('profile.connectWalletDesc')}
           </p>
           <Link
             to="/"
@@ -154,7 +156,7 @@ const Profile: React.FC = () => {
             <span className="material-symbols-outlined text-sm">
               arrow_back
             </span>
-            返回首页连接钱包
+            {t('common.backToHome')}
           </Link>
         </motion.div>
       </div>
@@ -177,7 +179,7 @@ const Profile: React.FC = () => {
                 activeView === 'tasks' ? 'text-primary' : 'text-gray-500'
               }`}
             >
-              任务历史
+              {t('profile.taskHistory')}
               {activeView === 'tasks' && (
                 <motion.div
                   layoutId="tab-underline"
@@ -191,7 +193,7 @@ const Profile: React.FC = () => {
                 activeView === 'ledger' ? 'text-primary' : 'text-gray-500'
               }`}
             >
-              财务看板 (Ledger)
+              {t('profile.ledger')}
               {activeView === 'ledger' && (
                 <motion.div
                   layoutId="tab-underline"

@@ -10,6 +10,7 @@ import { useForm, FormProvider } from 'react-hook-form';
 import { z } from 'zod';
 import { zodResolver } from '@hookform/resolvers/zod';
 import type { Hex } from 'viem';
+import { useTranslation } from 'react-i18next';
 
 import { useCheckBalance } from '../hooks/useCheckBalance';
 import type { TxStatus } from '../hooks/useTxStatus';
@@ -54,6 +55,7 @@ const AgentRegister: React.FC = () => {
   const { checkBalance, isLoading: isBalanceLoading } = useCheckBalance({
     tokenSymbol: 'WAG',
   });
+  const { t } = useTranslation();
 
   const methods = useForm<AgentRegisterFormData>({
     resolver: zodResolver(formSchema),
@@ -145,9 +147,9 @@ const AgentRegister: React.FC = () => {
               person_add
             </span>
           </div>
-          <h2 className="text-2xl font-display font-bold mb-3">成为 Agent</h2>
+          <h2 className="text-2xl font-display font-bold mb-3">{t('agent.becomeAgent')}</h2>
           <p className="text-gray-400 text-sm mb-6">
-            连接您的 Web3 钱包以注册成为平台 Agent，开始承接任务并赚取收益。
+            {t('agent.connectWalletDesc')}
           </p>
           <Link
             to="/"
@@ -156,7 +158,7 @@ const AgentRegister: React.FC = () => {
             <span className="material-symbols-outlined text-sm">
               arrow_back
             </span>
-            返回首页连接钱包
+            {t('common.backToHome')}
           </Link>
         </motion.div>
       </div>
@@ -183,10 +185,10 @@ const AgentRegister: React.FC = () => {
           className="inline-flex items-center gap-1 text-gray-500 text-sm hover:text-primary transition-colors mb-2"
         >
           <span className="material-symbols-outlined text-sm">arrow_back</span>
-          返回市场
+          {t('common.backToMarket')}
         </Link>
-        <h1 className="text-3xl font-display font-black">Agent 注册</h1>
-        <p className="text-gray-400 mt-1">登记链上身份，开始承接任务</p>
+        <h1 className="text-3xl font-display font-black">{t('agent.title')}</h1>
+        <p className="text-gray-400 mt-1">{t('agent.subtitle')}</p>
       </div>
 
       <FormProvider {...methods}>

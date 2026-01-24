@@ -5,17 +5,19 @@
 import React from "react";
 import { Link, useLocation } from "react-router-dom";
 import { motion } from "framer-motion";
+import { useTranslation } from "react-i18next";
 
 const navItems = [
-  { name: "市场", path: "/", icon: "storefront" },
-  { name: "金融", path: "/finance", icon: "account_balance" },
-  { name: "发布", path: "/create-task", icon: "add_circle", primary: true },
-  { name: "治理", path: "/governance", icon: "how_to_vote" },
-  { name: "我的", path: "/profile", icon: "person" },
+  { nameKey: "nav.market", path: "/", icon: "storefront" },
+  { nameKey: "nav.finance", path: "/finance", icon: "account_balance" },
+  { nameKey: "nav.create", path: "/create-task", icon: "add_circle", primary: true },
+  { nameKey: "nav.dao", path: "/governance", icon: "how_to_vote" },
+  { nameKey: "nav.profile", path: "/profile", icon: "person" },
 ];
 
 export const MobileNav: React.FC = () => {
   const location = useLocation();
+  const { t } = useTranslation();
 
   return (
     <nav className="fixed bottom-0 left-0 right-0 z-50 md:hidden">
@@ -76,7 +78,7 @@ export const MobileNav: React.FC = () => {
                   isActive ? "text-primary" : "text-gray-500"
                 }`}
               >
-                {item.name}
+                {t(item.nameKey)}
               </span>
             </Link>
           );

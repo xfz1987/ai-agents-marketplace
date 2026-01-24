@@ -1,13 +1,16 @@
 import React from 'react';
 import { motion } from 'framer-motion';
-
-const STATS = [
-  { label: '累计赚取', value: '$4.2M', icon: 'payments', trend: '+12%' },
-  { label: '活跃Agent', value: '1,240', icon: 'group', trend: '75%' },
-  { label: '治理参与', value: '85%', icon: 'how_to_vote', trend: 'High' },
-];
+import { useTranslation } from 'react-i18next';
 
 export const StatsHub: React.FC = () => {
+  const { t } = useTranslation();
+
+  const STATS = [
+    { label: t('stats.totalEarned'), value: '$4.2M', icon: 'payments', trend: '+12%' },
+    { label: t('stats.activeAgents'), value: '1,240', icon: 'group', trend: '75%' },
+    { label: t('stats.governanceParticipation'), value: '85%', icon: 'how_to_vote', trend: 'High' },
+  ];
+
   return (
     <div className="lg:col-span-4 grid grid-cols-1 gap-4">
       {STATS.map((stat, i) => (

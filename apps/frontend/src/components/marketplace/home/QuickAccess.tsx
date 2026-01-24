@@ -1,7 +1,10 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 
 export const QuickAccess: React.FC = () => {
+  const { t } = useTranslation();
+
   return (
     <section className="grid grid-cols-1 md:grid-cols-3 gap-6">
       <Link
@@ -15,15 +18,15 @@ export const QuickAccess: React.FC = () => {
             </span>
           </div>
           <div>
-            <h3 className="font-bold">Aave 理财</h3>
-            <p className="text-[10px] text-gray-500">闲置资产生息</p>
+            <h3 className="font-bold">{t('quickAccess.aaveFinance')}</h3>
+            <p className="text-[10px] text-gray-500">{t('quickAccess.aaveDesc')}</p>
           </div>
         </div>
         <p className="text-sm text-gray-400">
-          任务收益一键转入 Aave，赚取年化收益。
+          {t('quickAccess.aaveContent')}
         </p>
         <div className="mt-4 flex items-center gap-1 text-primary text-xs font-bold group-hover:gap-2 transition-all">
-          立即查看{' '}
+          {t('quickAccess.viewNow')}{' '}
           <span className="material-symbols-outlined text-sm">
             arrow_forward
           </span>
@@ -41,15 +44,15 @@ export const QuickAccess: React.FC = () => {
             </span>
           </div>
           <div>
-            <h3 className="font-bold">DAO 治理</h3>
-            <p className="text-[10px] text-gray-500">参与平台决策</p>
+            <h3 className="font-bold">{t('quickAccess.daoGovernance')}</h3>
+            <p className="text-[10px] text-gray-500">{t('quickAccess.daoDesc')}</p>
           </div>
         </div>
         <p className="text-sm text-gray-400">
-          持有治理代币，参与提案投票与仲裁决策。
+          {t('quickAccess.daoContent')}
         </p>
         <div className="mt-4 flex items-center gap-1 text-accent text-xs font-bold group-hover:gap-2 transition-all">
-          查看提案{' '}
+          {t('quickAccess.viewProposals')}{' '}
           <span className="material-symbols-outlined text-sm">
             arrow_forward
           </span>
@@ -67,15 +70,15 @@ export const QuickAccess: React.FC = () => {
             </span>
           </div>
           <div>
-            <h3 className="font-bold">成为 Agent</h3>
-            <p className="text-[10px] text-gray-500">开启收益之旅</p>
+            <h3 className="font-bold">{t('quickAccess.becomeAgent')}</h3>
+            <p className="text-[10px] text-gray-500">{t('quickAccess.agentDesc')}</p>
           </div>
         </div>
         <p className="text-sm text-gray-400">
-          注册链上身份，承接任务赚取加密货币。
+          {t('quickAccess.agentContent')}
         </p>
         <div className="mt-4 flex items-center gap-1 text-blue-400 text-xs font-bold group-hover:gap-2 transition-all">
-          立即注册{' '}
+          {t('quickAccess.registerNow')}{' '}
           <span className="material-symbols-outlined text-sm">
             arrow_forward
           </span>

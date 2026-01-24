@@ -6,6 +6,7 @@ import React, { useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { useAccount } from "wagmi";
 import { Link } from "react-router-dom";
+import { useTranslation } from "react-i18next";
 
 interface Asset {
   symbol: string;
@@ -99,6 +100,7 @@ const Finance: React.FC = () => {
   const { isConnected } = useAccount();
   const [activeTab, setActiveTab] = useState<"supply" | "borrow">("supply");
   const [showAutoInvest, setShowAutoInvest] = useState(true);
+  const { t } = useTranslation();
 
   // 总资产价值
   const totalValue = "$23,575.00";
@@ -118,9 +120,9 @@ const Finance: React.FC = () => {
               savings
             </span>
           </div>
-          <h2 className="text-2xl font-display font-bold mb-3">连接钱包</h2>
+          <h2 className="text-2xl font-display font-bold mb-3">{t('finance.connectWallet')}</h2>
           <p className="text-gray-400 text-sm mb-6">
-            连接您的 Web3 钱包以访问 Aave 理财功能，管理您的数字资产。
+            {t('finance.connectWalletDesc')}
           </p>
           <Link
             to="/"
@@ -129,7 +131,7 @@ const Finance: React.FC = () => {
             <span className="material-symbols-outlined text-sm">
               arrow_back
             </span>
-            返回首页连接钱包
+            {t('common.backToHome')}
           </Link>
         </motion.div>
       </div>
@@ -152,9 +154,9 @@ const Finance: React.FC = () => {
             </span>
           </div>
           <h1 className="text-3xl md:text-4xl font-display font-black tracking-tight">
-            金融控制台
+            {t('finance.title')}
           </h1>
-          <p className="text-gray-400 mt-1">管理您的数字资产，赚取收益</p>
+          <p className="text-gray-400 mt-1">{t('finance.subtitle')}</p>
         </div>
         <div className="flex p-1 bg-surface-dark rounded-xl border border-white/5">
           <button
@@ -165,7 +167,7 @@ const Finance: React.FC = () => {
                 : "text-gray-500"
             }`}
           >
-            存款 / 质押
+            {t('finance.supply')}
           </button>
           <button
             onClick={() => setActiveTab("borrow")}
@@ -175,7 +177,7 @@ const Finance: React.FC = () => {
                 : "text-gray-500"
             }`}
           >
-            借贷资产
+            {t('finance.borrow')}
           </button>
         </div>
       </div>
@@ -188,12 +190,12 @@ const Finance: React.FC = () => {
           className="md:col-span-2 p-6 rounded-2xl bg-gradient-to-br from-primary/20 to-accent/10 border border-primary/30"
         >
           <p className="text-[10px] text-gray-400 uppercase font-bold mb-2">
-            总资产价值
+            {t('finance.totalValue')}
           </p>
           <p className="text-4xl font-display font-bold">{totalValue}</p>
           <div className="flex items-center gap-4 mt-3">
             <span className="text-sm text-green-400 font-bold">
-              {totalEarnings} 累计收益
+              {totalEarnings} {t('finance.totalEarnings')}
             </span>
           </div>
         </motion.div>
@@ -205,7 +207,7 @@ const Finance: React.FC = () => {
           className="p-6 rounded-2xl bg-surface-card border border-white/5"
         >
           <p className="text-[10px] text-gray-400 uppercase font-bold mb-2">
-            综合年化
+            {t('finance.netApy')}
           </p>
           <p className="text-3xl font-display font-bold text-green-400">
             {netApy}
@@ -219,11 +221,11 @@ const Finance: React.FC = () => {
           className="p-6 rounded-2xl bg-surface-card border border-white/5"
         >
           <p className="text-[10px] text-gray-400 uppercase font-bold mb-2">
-            健康系数
+            {t('finance.healthFactor')}
           </p>
           <p className="text-3xl font-display font-bold">2.85</p>
           <span className="text-[10px] font-bold text-green-400 bg-green-500/10 px-2 py-0.5 rounded mt-1 inline-block">
-            安全
+            {t('common.safe')}
           </span>
         </motion.div>
       </div>
@@ -236,10 +238,10 @@ const Finance: React.FC = () => {
         >
           <div className="flex items-center justify-between mb-8">
             <h3 className="text-sm font-bold uppercase tracking-wider text-gray-400">
-              {activeTab === "supply" ? "您的存款资产" : "可借贷资产"}
+              {activeTab === "supply" ? t('finance.yourSupply') : t('finance.borrowableAssets')}
             </h3>
             <button className="px-3 py-1.5 rounded-lg bg-surface-dark border border-white/10 text-xs font-bold text-gray-400 hover:text-white transition-colors">
-              + 添加资产
+              {t('common.addAsset')}
             </button>
           </div>
 
@@ -277,7 +279,7 @@ const Finance: React.FC = () => {
                       </div>
                       <div className="text-right">
                         <p className="text-[10px] text-gray-500 uppercase font-bold">
-                          余额
+                          {t('finance.balance')}
                         </p>
                         <p className="text-sm font-display font-bold">
                           {asset.balance}
@@ -288,12 +290,12 @@ const Finance: React.FC = () => {
                       </div>
                       <div className="flex items-center gap-2">
                         <button className="px-4 py-2 rounded-lg bg-primary/10 border border-primary/30 text-primary text-xs font-bold hover:bg-primary hover:text-background-dark transition-all">
-                          {activeTab === "supply" ? "存入" : "借出"}
+                          {activeTab === "supply" ? t('finance.deposit') : t('finance.borrowAction')}
                         </button>
                         {activeTab === "supply" &&
                           parseFloat(asset.balance.replace(",", "")) > 0 && (
                             <button className="px-3 py-2 rounded-lg bg-white/5 text-xs font-bold text-gray-400 hover:text-white transition-all">
-                              取出
+                              {t('finance.withdraw')}
                             </button>
                           )}
                       </div>
@@ -311,9 +313,9 @@ const Finance: React.FC = () => {
                 info
               </span>
               <div>
-                <p className="text-sm font-bold">费率说明</p>
+                <p className="text-sm font-bold">{t('finance.feeExplanation')}</p>
                 <p className="text-[10px] text-gray-500 mt-1">
-                  平台对理财收益收取 0.5% 的管理费，所有费用明细均链上透明可查。
+                  {t('finance.feeExplanationDesc')}
                 </p>
               </div>
             </div>
@@ -325,7 +327,7 @@ const Finance: React.FC = () => {
           {/* 健康指数可视化 */}
           <div className="rounded-3xl bg-surface-card border border-white/5 p-6 flex flex-col items-center text-center">
             <h3 className="text-sm font-bold uppercase tracking-wider text-gray-400 self-start mb-6">
-              健康指数 (HF)
+              {t('finance.healthIndex')}
             </h3>
             <div className="relative size-44 mb-4">
               <svg className="size-full -rotate-90" viewBox="0 0 100 100">
@@ -358,8 +360,7 @@ const Finance: React.FC = () => {
               </div>
             </div>
             <p className="text-xs text-gray-500 px-4 leading-relaxed">
-              您的借贷健康系数非常安全。即使行情剧烈波动
-              40%，您的资产也不会被清算。
+              {t('finance.healthExcellent')}
             </p>
           </div>
 
@@ -369,13 +370,13 @@ const Finance: React.FC = () => {
               <span className="material-symbols-outlined text-primary">
                 auto_awesome
               </span>
-              自动收益转存
+              {t('finance.autoInvest')}
             </h4>
             <p className="text-xs text-gray-400 mb-6">
-              开启后，任务结算收益将自动存入 Aave 赚取实时利息。
+              {t('finance.autoInvestDesc')}
             </p>
             <div className="flex items-center justify-between p-3 rounded-xl bg-background-dark/50 border border-white/5">
-              <span className="text-xs font-bold">启用自动转存</span>
+              <span className="text-xs font-bold">{t('finance.enableAutoInvest')}</span>
               <button
                 onClick={() => setShowAutoInvest(!showAutoInvest)}
                 className={`w-10 h-5 rounded-full relative p-1 transition-colors ${
@@ -393,7 +394,7 @@ const Finance: React.FC = () => {
           {/* 收益历史 */}
           <div className="rounded-3xl bg-surface-card border border-white/5 p-6">
             <h3 className="text-sm font-bold uppercase tracking-wider text-gray-400 mb-4">
-              近期收益
+              {t('finance.recentEarnings')}
             </h3>
             <div className="space-y-3">
               {EARNINGS_HISTORY.map((item, i) => (
@@ -415,7 +416,7 @@ const Finance: React.FC = () => {
               to="/profile"
               className="block mt-4 text-center text-xs text-primary font-bold hover:underline"
             >
-              查看完整账单 →
+              {t('common.viewFullBill')}
             </Link>
           </div>
         </div>
