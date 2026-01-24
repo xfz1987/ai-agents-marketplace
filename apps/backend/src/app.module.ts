@@ -4,6 +4,9 @@ import { ApolloDriver } from '@nestjs/apollo';
 import { ConfigModule } from '@nestjs/config';
 import { PrismaModule } from './prisma/prisma.module';
 import { UserModule } from './user/user.module';
+import { AuthModule } from './auth/auth.module';
+import { TasksModule } from './tasks/tasks.module';
+import { DeFiModule } from './defi/defi.module';
 import { NutritionModule } from './agents/nutrition/nutrition.module';
 import type { ApolloDriverConfig } from '@nestjs/apollo';
 
@@ -23,6 +26,9 @@ import type { ApolloDriverConfig } from '@nestjs/apollo';
     }),
     PrismaModule,
     UserModule,
+    AuthModule,
+    TasksModule,
+    DeFiModule,
     NutritionModule,
   ],
 })

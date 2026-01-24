@@ -1,17 +1,31 @@
-import { ObjectType, Field, Int } from '@nestjs/graphql';
+import { ObjectType, Field, ID, registerEnumType } from '@nestjs/graphql';
+import { UserRole } from '@prisma/client';
+
+registerEnumType(UserRole, { name: 'UserRole' });
 
 @ObjectType()
 export class User {
-  // eslint-disable-next-line @typescript-eslint/no-unsafe-return
-  @Field(() => Int)
-  id: number;
+  @Field(() => ID)
+  id: string;
 
   @Field()
-  email: string;
+  walletAddress: string;
 
   @Field({ nullable: true })
-  name?: string;
+  nonce?: string | null;
+
+  @Field(() => UserRole)
+  role: UserRole;
+
+  @Field({ nullable: true })
+  username?: string | null;
+
+  @Field({ nullable: true })
+  avatar?: string | null;
 
   @Field()
   createdAt: Date;
+
+  @Field()
+  updatedAt: Date;
 }

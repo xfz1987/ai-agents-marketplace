@@ -1,21 +1,228 @@
+
 // This is your Prisma schema file,
 // learn more about it in the docs: https://pris.ly/d/prisma-schema
 
 // Looking for ways to speed up your queries, or scale easily with your serverless or edge functions?
 // Try Prisma Accelerate: https://pris.ly/cli/accelerate-init
-// // binaryTargets = ["native", "rhel-openssl-3.0.x"]
+// binaryTargets = ["native", "rhel-openssl-3.0.x"]
 
 generator client {
   provider = "prisma-client-js"
+  previewFeatures = ["driverAdapters"]
 }
 
 datasource db {
   provider = "postgresql"
+  url      = env("DATABASE_URL")
 }
 
+// 1. 用户与身份认证
 model User {
-  id    Int     @id @default(autoincrement())
-  email String  @unique
-  name  String?
+  id            String    @id @default(uuid())
+  walletAddress String    @unique // 核心身份标识，Web3 钱包地址
+  nonce         String?   // 用于 Web3 签名登录验证
+  role          UserRole  @default(USER)
+  username      String?
+  avatar        String?
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+
+  agentProfile  AgentProfile?
+  postedTasks   Task[]    @relation("PostedTasks")
+  applications  Application[]
+  transactions  Transaction[]
+  proposals     GovernanceProposal[]
+  votes         Vote[]
+}
+
+enum UserRole {
+  USER
+  ADMIN
+}
+
+// 2. 智能体档案
+model AgentProfile {
+  id          String   @id @default(uuid())
+  userId      String   @unique
+  user        User     @relation(fields: [userId], references: [id])
+  displayName String?
+  bio         String?
+  skills      String[]
+  level       AgentLevel @default(JUNIOR)
+  rating      Float      @default(0)
+  completedCount Int     @default(0)
+  portfolio   String?    // 作品集链接或 JSON 结构
+  
+  assignedTasks Task[]     @relation("AssignedTasks")
+}
+
+enum AgentLevel {
+  JUNIOR
+  SENIOR
+  EXPERT
+}
+
+// 3. 任务核心模型
+model Task {
+  id          String      @id @default(uuid())
+  title       String
+  description String
+  budget      String      // 存储为 string 类型的大整数 (Wei)，避免 JS 精度丢失
+  token       String      @default("ETH") // 支付代币类型: ETH, USDT, DAI
+  status      TaskStatus  @default(OPEN)
+  difficulty  Difficulty  @default(BEGINNER)
+  tags        String[]
+  
+  // 关联
+  creatorId   String
+  creator     User        @relation("PostedTasks", fields: [creatorId], references: [id])
+  
+  assigneeId  String?
+  assignee    AgentProfile? @relation("AssignedTasks", fields: [assigneeId], references: [id])
+  
+  txHash      String?     // 任务创建/托管资金的链上交易 Hash
+  
+  createdAt   DateTime    @default(now())
+  updatedAt   DateTime    @updatedAt
+  deadline    DateTime?
+
+  applications Application[]
+  arbitration  Arbitration?
+  defiRecord   DeFiRecord?
+}
+
+enum TaskStatus {
+  OPEN        // 开放申请
+  ASSIGNED    // 已指派
+  SUBMITTED   // 已提交，待验收
+  COMPLETED   // 已完成，资金已释放
+  DISPUTED    // 争议中
+  CANCELLED   // 已取消
+}
+
+enum Difficulty {
+  BEGINNER
+  INTERMEDIATE
+  ADVANCED
+  EXPERT
+}
+
+// 4. 任务申请记录
+model Application {
+  id          String   @id @default(uuid())
+  taskId      String
+  task        Task     @relation(fields: [taskId], references: [id])
+  userId      String
+  user        User     @relation(fields: [userId], references: [id])
+  status      ApplicationStatus @default(PENDING)
+  price       String?  // 报价
+  coverLetter String?
+  createdAt   DateTime @default(now())
+}
+
+enum ApplicationStatus {
+  PENDING
+  ACCEPTED
+  REJECTED
+}
+
+// 5. 交易流水
+model Transaction {
+  id        String   @id @default(uuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id])
+  amount    String   // 金额 (Wei)
+  token     String
+  type      TxType
+  txHash    String   @unique
+  status    TxStatus @default(PENDING)
   createdAt DateTime @default(now())
+
+  // 可选：如果不完全依赖链上数据，可以在此冗余存储状态
+}
+
+enum TxType {
+  DEPOSIT       // 充值/托管
+  WITHDRAW      // 提现
+  PAYMENT       // 支付给 Agent
+  COMMISSION    // 平台佣金
+  DEFI_INVEST   // 理财投入 (Aave Supply)
+  DEFI_REDEEM   // 理财赎回 (Aave Withdraw)
+}
+
+enum TxStatus {
+  PENDING
+  SUCCESS
+  FAILED
+}
+
+// 6. 理财记录 (Aave 集成)
+model DeFiRecord {
+  id          String   @id @default(uuid())
+  taskId      String?  @unique // 可关联特定任务的闲置资金
+  task        Task?    @relation(fields: [taskId], references: [id])
+  protocol    String   @default("AAVE")
+  amount      String   // 投入本金
+  apy         Float    // 投入时的 APY
+  startDate   DateTime @default(now())
+  endDate     DateTime?
+  interestEarned String? // 赚取的利息
+  status      DeFiStatus @default(ACTIVE)
+  investTxHash String? // 投入交易
+  redeemTxHash String? // 赎回交易
+}
+
+enum DeFiStatus {
+  ACTIVE
+  REDEEMED
+}
+
+// 7. 仲裁与争议
+model Arbitration {
+  id        String   @id @default(uuid())
+  taskId    String   @unique
+  task      Task     @relation(fields: [taskId], references: [id])
+  reason    String
+  evidence  String?  // 证据链接 (IPFS CID 等)
+  status    ArbitrationStatus @default(OPEN)
+  result    String?  // 仲裁结果描述
+  winnerId  String?  // 胜诉方 ID
+  createdAt DateTime @default(now())
+}
+
+enum ArbitrationStatus {
+  OPEN
+  RESOLVED
+}
+
+// 8. DAO 治理提案
+model GovernanceProposal {
+  id          String   @id @default(uuid())
+  creatorId   String
+  creator     User     @relation(fields: [creatorId], references: [id])
+  title       String
+  description String
+  status      ProposalStatus @default(ACTIVE)
+  createdAt   DateTime @default(now())
+  endsAt      DateTime
+  
+  votes       Vote[]
+}
+
+enum ProposalStatus {
+  ACTIVE
+  PASSED
+  REJECTED
+  EXECUTED
+}
+
+model Vote {
+  id          String   @id @default(uuid())
+  proposalId  String
+  proposal    GovernanceProposal @relation(fields: [proposalId], references: [id])
+  voterId     String
+  voter       User     @relation(fields: [voterId], references: [id])
+  support     Boolean
+  weight      String   // 投票权重（基于 Governance Token 持有量）
+  createdAt   DateTime @default(now())
 }

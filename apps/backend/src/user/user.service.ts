@@ -1,38 +1,44 @@
 import { Injectable } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service';
-import { UpdateUserInput } from './dto/update-user.input';
+import { UserRole } from '@prisma/client';
+import { randomBytes } from 'crypto';
 
 @Injectable()
 export class UserService {
   constructor(private prisma: PrismaService) {}
 
-  create(email: string, name?: string) {
-    return this.prisma.user.create({
-      data: { email, name },
+  async findByAddress(walletAddress: string) {
+    return this.prisma.user.findUnique({
+      where: { walletAddress },
     });
   }
 
-  findAll() {
-    return this.prisma.user.findMany();
-  }
-
-  findById(id: number) {
+  async findById(id: string) {
     return this.prisma.user.findUnique({
       where: { id },
     });
   }
 
-  update(id: number, updateUserInput: UpdateUserInput) {
-    const { id: _id, ...data } = updateUserInput;
-    return this.prisma.user.update({
-      where: { id: _id },
-      data,
+  async create(walletAddress: string) {
+    // 创建新用户时生成随机 Nonce
+    return this.prisma.user.create({
+      data: {
+        walletAddress,
+        nonce: this.generateNonce(),
+        role: UserRole.USER,
+      },
     });
   }
 
-  remove(id: number) {
-    return this.prisma.user.delete({
+  async updateNonce(id: string) {
+    return this.prisma.user.update({
       where: { id },
+      data: { nonce: this.generateNonce() },
     });
+  }
+
+  // 生成随机 Nonce 用于签名
+  private generateNonce(): string {
+    return `Sign this message to login to NexusHub: ${randomBytes(16).toString('hex')}`;
   }
 }
