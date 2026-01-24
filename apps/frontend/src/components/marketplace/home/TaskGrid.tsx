@@ -1,6 +1,7 @@
 import React, { useMemo } from 'react';
 import { Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
+import { useTranslation } from 'react-i18next';
 import { useTaskStore } from '../../../stores';
 import { formatEth, formatRelativeTime } from '../../../utils/format';
 import {
@@ -25,13 +26,14 @@ type BudgetRange = { min: bigint | null; max: bigint | null };
 
 export const TaskGrid: React.FC = () => {
   const { tasks, filter, setFilter } = useTaskStore();
+  const { t } = useTranslation();
 
   const statusOptions = [
-    { id: 'all', label: '全部' },
-    { id: 'open', label: '开放' },
-    { id: 'assigned', label: '已指派' },
-    { id: 'in_progress', label: '进行中' },
-    { id: 'completed', label: '已完成' },
+    { id: 'all', labelKey: 'status.all' },
+    { id: 'open', labelKey: 'status.open' },
+    { id: 'assigned', labelKey: 'status.assigned' },
+    { id: 'in_progress', labelKey: 'status.inProgress' },
+    { id: 'completed', labelKey: 'status.completed' },
   ] as const;
 
   const skillOptions = useMemo(() => {
@@ -42,13 +44,13 @@ export const TaskGrid: React.FC = () => {
 
   const budgetOptions: Array<{
     id: string;
-    label: string;
+    labelKey: string;
     range: BudgetRange;
   }> = [
-    { id: 'all', label: '全部预算', range: { min: null, max: null } },
-    { id: 'low', label: '< 1 ETH', range: { min: null, max: ETH } },
-    { id: 'mid', label: '1-3 ETH', range: { min: ETH, max: 3n * ETH } },
-    { id: 'high', label: '> 3 ETH', range: { min: 3n * ETH, max: null } },
+    { id: 'all', labelKey: 'home.allBudget', range: { min: null, max: null } },
+    { id: 'low', labelKey: '< 1 ETH', range: { min: null, max: ETH } },
+    { id: 'mid', labelKey: '1-3 ETH', range: { min: ETH, max: 3n * ETH } },
+    { id: 'high', labelKey: '> 3 ETH', range: { min: 3n * ETH, max: null } },
   ];
 
   const filteredTasks = useMemo(() => {
@@ -104,7 +106,7 @@ export const TaskGrid: React.FC = () => {
           <span className="material-symbols-outlined text-primary">
             grid_view
           </span>
-          任务市场 (Marketplace)
+          {t('home.marketplace')}
         </h2>
 
         <div className="flex items-center gap-3 flex-wrap">
@@ -120,7 +122,7 @@ export const TaskGrid: React.FC = () => {
                     : 'text-gray-500 hover:text-white'
                 }`}
               >
-                {f.label}
+                {t(f.labelKey)}
               </button>
             ))}
           </div>
@@ -134,7 +136,7 @@ export const TaskGrid: React.FC = () => {
                   : 'text-gray-500 hover:text-white'
               }`}
             >
-              全部技能
+              {t('home.allSkills')}
             </button>
             {skillOptions.map((skill) => (
               <button
@@ -162,7 +164,7 @@ export const TaskGrid: React.FC = () => {
                     : 'text-gray-500 hover:text-white'
                 }`}
               >
-                {option.label}
+                {option.id === 'all' ? t(option.labelKey) : option.labelKey}
               </button>
             ))}
           </div>
@@ -255,13 +257,13 @@ export const TaskGrid: React.FC = () => {
                 </div>
                 <div className="flex items-center gap-2">
                   <span className="text-[10px] text-gray-500">
-                    {applicants} 申请
+                    {applicants} {t('home.applications')}
                   </span>
                   <Link
                     to={`/task/${task.id}`}
                     className="px-4 py-2 rounded-lg bg-white/5 text-white text-xs font-bold hover:bg-white hover:text-background-dark transition-all"
                   >
-                    查看详情
+                    {t('common.viewDetails')}
                   </Link>
                 </div>
               </div>
@@ -273,7 +275,7 @@ export const TaskGrid: React.FC = () => {
       {/* 加载更多 */}
       <div className="text-center pt-6">
         <button className="px-6 py-3 rounded-xl border border-white/10 text-gray-400 text-sm font-bold hover:border-primary/30 hover:text-primary transition-all">
-          加载更多任务
+          {t('home.loadMoreTasks')}
         </button>
       </div>
     </section>

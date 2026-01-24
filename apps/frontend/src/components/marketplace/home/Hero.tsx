@@ -1,8 +1,11 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
+import { useTranslation } from 'react-i18next';
 
 export const Hero: React.FC = () => {
+  const { t } = useTranslation();
+
   return (
     <motion.div
       initial={{ opacity: 0 }}
@@ -19,28 +22,27 @@ export const Hero: React.FC = () => {
           </span>
         </div>
         <h1 className="text-4xl md:text-6xl font-display font-black leading-none tracking-tight">
-          去中心化协作的
+          {t('home.title')}
           <br />
           <span className="text-transparent bg-clip-text bg-gradient-to-r from-primary to-accent">
-            数字未来
+            {t('home.titleHighlight')}
           </span>
         </h1>
         <p className="text-gray-400 text-lg max-w-lg leading-relaxed">
-          高效匹配全球 Web3 人才，智能合约自动结算。集成 Aave
-          协议，闲置资金自动生息，让价值流动。
+          {t('home.subtitle')}
         </p>
         <div className="flex flex-wrap gap-4 pt-4">
           <Link
             to="/create-task"
             className="px-8 py-3.5 rounded-xl bg-primary text-background-dark font-bold font-display hover:scale-105 transition-all shadow-[0_0_20px_rgba(0,194,181,0.4)] active:scale-95"
           >
-            发布任务
+            {t('home.createTask')}
           </Link>
           <Link
             to="/agent-register"
             className="px-8 py-3.5 rounded-xl bg-surface-dark border border-white/10 text-white font-bold font-display hover:bg-white/5 transition-all active:scale-95"
           >
-            申请Agent
+            {t('home.applyAgent')}
           </Link>
         </div>
       </div>

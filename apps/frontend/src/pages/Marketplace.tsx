@@ -6,6 +6,7 @@ import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useAccount } from 'wagmi';
+import { useTranslation } from 'react-i18next';
 
 import { useTaskStore } from '../stores';
 import { createMockTasks } from '../services/mockData';
@@ -19,6 +20,7 @@ const Marketplace: React.FC = () => {
   const { isConnected } = useAccount();
   const { tasks, setTasks } = useTaskStore();
   const [showOnboarding, setShowOnboarding] = useState(!isConnected);
+  const { t } = useTranslation();
 
   useEffect(() => {
     if (tasks.length === 0) {
@@ -46,10 +48,9 @@ const Marketplace: React.FC = () => {
             </button>
             <div className="flex flex-col md:flex-row items-start md:items-center gap-6">
               <div className="flex-1">
-                <h3 className="text-lg font-bold mb-2">👋 欢迎来到 NexusHub</h3>
+                <h3 className="text-lg font-bold mb-2">{t('home.welcome')}</h3>
                 <p className="text-sm text-gray-400">
-                  连接钱包开始您的 Web3 之旅。您可以发布任务找到专业
-                  Agent，或注册成为 Agent 承接任务赚取收益。
+                  {t('home.welcomeDesc')}
                 </p>
               </div>
               <div className="flex gap-3">
@@ -57,13 +58,13 @@ const Marketplace: React.FC = () => {
                   to="/create-task"
                   className="px-4 py-2 rounded-lg bg-primary text-background-dark text-sm font-bold hover:shadow-lg transition-all"
                 >
-                  发布任务
+                  {t('home.createTask')}
                 </Link>
                 <Link
                   to="/agent-register"
                   className="px-4 py-2 rounded-lg border border-white/20 text-white text-sm font-bold hover:bg-white/10 transition-all"
                 >
-                  成为 Agent
+                  {t('home.registerAgent')}
                 </Link>
               </div>
             </div>

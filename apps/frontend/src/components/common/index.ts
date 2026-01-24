@@ -5,3 +5,4 @@
 export { WalletButton } from "./WalletButton";
 export { Toast } from "./Toast";
 export { TxProgressModal } from "./TxProgressModal";
+export { LanguageSwitcher } from "./LanguageSwitcher";

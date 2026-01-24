@@ -9,6 +9,7 @@ import { useForm, FormProvider, type FieldErrors } from 'react-hook-form';
 import { z } from 'zod';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { motion, AnimatePresence } from 'framer-motion';
+import { useTranslation } from 'react-i18next';
 
 import { COMMISSION_CONFIG, SUPPORTED_TOKENS } from '../config/wagmi';
 import { useCheckBalance } from '../hooks';
@@ -59,6 +60,7 @@ const CreateTask: React.FC = () => {
   const { isConnected } = useAccount();
   const navigate = useNavigate();
   const [step, setStep] = useState(1);
+  const { t } = useTranslation();
 
   const methods = useForm<CreateTaskFormData>({
     resolver: zodResolver(createTaskSchema),
@@ -171,10 +173,9 @@ const CreateTask: React.FC = () => {
               account_balance_wallet
             </span>
           </div>
-          <h2 className="text-2xl font-display font-bold mb-3">连接钱包</h2>
+          <h2 className="text-2xl font-display font-bold mb-3">{t('common.connectWallet')}</h2>
           <p className="text-gray-400 text-sm mb-6">
-            请先连接您的 Web3
-            钱包以发布任务。所有任务资金将通过智能合约安全托管。
+            {t('createTask.connectWalletDesc')}
           </p>
           <Link
             to="/"
@@ -183,7 +184,7 @@ const CreateTask: React.FC = () => {
             <span className="material-symbols-outlined text-sm">
               arrow_back
             </span>
-            返回首页连接钱包
+            {t('common.backToHome')}
           </Link>
         </motion.div>
       </div>
@@ -202,10 +203,10 @@ const CreateTask: React.FC = () => {
             <span className="material-symbols-outlined text-sm">
               arrow_back
             </span>
-            返回市场
+            {t('common.backToMarket')}
           </Link>
-          <h1 className="text-3xl font-display font-black">发布任务</h1>
-          <p className="text-gray-400 mt-1">设置任务详情、预算和技能需求</p>
+          <h1 className="text-3xl font-display font-black">{t('createTask.title')}</h1>
+          <p className="text-gray-400 mt-1">{t('createTask.subtitle')}</p>
         </div>
 
         {/* 步骤指示器 */}

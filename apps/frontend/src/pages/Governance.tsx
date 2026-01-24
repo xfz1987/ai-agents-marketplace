@@ -6,6 +6,7 @@ import React, { useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { useAccount } from "wagmi";
 import { Link } from "react-router-dom";
+import { useTranslation } from "react-i18next";
 
 interface Proposal {
   id: string;
@@ -99,6 +100,7 @@ const Governance: React.FC = () => {
   const [selectedProposal, setSelectedProposal] = useState<Proposal | null>(
     null
   );
+  const { t } = useTranslation();
 
   const votingPower = "12,450";
   const delegatedPower = "0";
@@ -121,17 +123,17 @@ const Governance: React.FC = () => {
       <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
         <div>
           <h1 className="text-3xl md:text-4xl font-display font-black tracking-tight">
-            DAO 治理
+            {t('governance.title')}
           </h1>
           <p className="text-gray-400 mt-1">
-            持有 $WAG 代币参与决策，所有投票权基于链上快照。
+            {t('governance.subtitle')}
           </p>
         </div>
         {isConnected && (
           <div className="flex items-center gap-4 bg-surface-card p-4 rounded-2xl border border-white/5">
             <div className="text-right">
               <p className="text-[10px] text-gray-500 uppercase font-bold">
-                您的投票权
+                {t('governance.votingPower')}
               </p>
               <p className="text-lg font-display font-bold text-accent">
                 {votingPower} WAG
@@ -148,7 +150,7 @@ const Governance: React.FC = () => {
       <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
         <div className="p-4 rounded-2xl bg-surface-card border border-white/5">
           <p className="text-[10px] text-gray-500 uppercase font-bold">
-            活跃提案
+            {t('governance.activeProposals')}
           </p>
           <p className="text-2xl font-display font-bold text-primary mt-2">
             {PROPOSALS.filter((p) => p.status === "active").length}
@@ -156,19 +158,19 @@ const Governance: React.FC = () => {
         </div>
         <div className="p-4 rounded-2xl bg-surface-card border border-white/5">
           <p className="text-[10px] text-gray-500 uppercase font-bold">
-            金库 TVL
+            {t('governance.treasuryTVL')}
           </p>
           <p className="text-2xl font-display font-bold mt-2">$2.4M</p>
         </div>
         <div className="p-4 rounded-2xl bg-surface-card border border-white/5">
           <p className="text-[10px] text-gray-500 uppercase font-bold">
-            参与率
+            {t('governance.participationRate')}
           </p>
           <p className="text-2xl font-display font-bold mt-2">42.8%</p>
         </div>
         <div className="p-4 rounded-2xl bg-surface-card border border-white/5">
           <p className="text-[10px] text-gray-500 uppercase font-bold">
-            待仲裁
+            {t('governance.pendingArbitration')}
           </p>
           <p className="text-2xl font-display font-bold text-orange-400 mt-2">
             {
@@ -186,9 +188,9 @@ const Governance: React.FC = () => {
           {/* 筛选 */}
           <div className="flex gap-2 p-1 bg-surface-dark rounded-xl border border-white/5 w-fit">
             {[
-              { id: "all", label: "全部提案" },
-              { id: "active", label: "投票中" },
-              { id: "arbitration", label: "争议仲裁" },
+              { id: "all", labelKey: "governance.allProposals" },
+              { id: "active", labelKey: "governance.voting" },
+              { id: "arbitration", labelKey: "governance.arbitration" },
             ].map((f) => (
               <button
                 key={f.id}
@@ -199,7 +201,7 @@ const Governance: React.FC = () => {
                     : "text-gray-500 hover:text-white"
                 }`}
               >
-                {f.label}
+                {t(f.labelKey)}
               </button>
             ))}
           </div>
@@ -292,13 +294,13 @@ const Governance: React.FC = () => {
                           onClick={() => handleVote(prop.id, true)}
                           className="flex-1 py-2.5 rounded-xl bg-green-500/10 border border-green-500/20 text-green-400 text-xs font-bold hover:bg-green-500 hover:text-white transition-all"
                         >
-                          支持 (For)
+                          {t('governance.support')} (For)
                         </button>
                         <button
                           onClick={() => handleVote(prop.id, false)}
                           className="flex-1 py-2.5 rounded-xl bg-red-500/10 border border-red-500/20 text-red-400 text-xs font-bold hover:bg-red-500 hover:text-white transition-all"
                         >
-                          反对 (Against)
+                          {t('governance.oppose')} (Against)
                         </button>
                       </div>
                     )}
@@ -306,9 +308,9 @@ const Governance: React.FC = () => {
 
                   {/* 提案者 */}
                   <div className="mt-4 pt-4 border-t border-white/5 flex justify-between items-center text-xs text-gray-500">
-                    <span>提案者: {prop.proposer}</span>
+                    <span>{t('governance.proposer')}: {prop.proposer}</span>
                     <button className="text-primary font-bold hover:underline">
-                      查看详情 →
+                      {t('common.viewDetails')} →
                     </button>
                   </div>
                 </motion.div>
@@ -325,13 +327,13 @@ const Governance: React.FC = () => {
               <span className="material-symbols-outlined text-primary">
                 add_circle
               </span>
-              创建提案
+              {t('governance.createProposal')}
             </h3>
             <p className="text-xs text-gray-400 mb-4">
-              需持有至少 1,000 WAG 才能创建提案。您当前持有 {votingPower} WAG。
+              {t('governance.createProposalDesc')} {votingPower} WAG。
             </p>
             <button className="w-full py-3 rounded-xl bg-primary text-background-dark font-bold hover:shadow-[0_0_20px_rgba(0,194,181,0.3)] transition-all">
-              创建新提案
+              {t('governance.createNewProposal')}
             </button>
           </div>
 
@@ -341,42 +343,41 @@ const Governance: React.FC = () => {
               <span className="material-symbols-outlined text-accent">
                 gavel
               </span>
-              <h4 className="font-bold text-sm">加入陪审团</h4>
+              <h4 className="font-bold text-sm">{t('governance.joinJury')}</h4>
             </div>
             <p className="text-[10px] text-gray-400 leading-relaxed mb-4">
-              质押 $WAG 进入仲裁池，参与争议裁决并赚取协议分红。当前仲裁池奖励
-              APY: <span className="text-accent font-bold">12.5%</span>
+              {t('governance.joinJuryDesc')} <span className="text-accent font-bold">12.5%</span>
             </p>
             <div className="p-3 rounded-xl bg-background-dark/50 border border-white/5 mb-4">
               <div className="flex justify-between text-xs">
-                <span className="text-gray-500">仲裁池总质押</span>
+                <span className="text-gray-500">{t('governance.totalStaked')}</span>
                 <span className="font-bold">1.2M WAG</span>
               </div>
               <div className="flex justify-between text-xs mt-2">
-                <span className="text-gray-500">您的质押</span>
+                <span className="text-gray-500">{t('governance.yourStake')}</span>
                 <span className="font-bold">0 WAG</span>
               </div>
             </div>
             <button className="w-full py-2.5 rounded-xl bg-accent text-white text-xs font-bold hover:scale-105 transition-all shadow-[0_0_15px_rgba(157,78,221,0.3)]">
-              立即加入
+              {t('governance.joinNow')}
             </button>
           </div>
 
           {/* 委托投票权 */}
           <div className="p-6 rounded-3xl bg-surface-card border border-white/5">
             <h3 className="text-sm font-bold uppercase tracking-wider text-gray-400 mb-4">
-              委托投票权
+              {t('governance.delegateVoting')}
             </h3>
             <p className="text-xs text-gray-400 mb-4">
-              无暇参与投票？可将投票权委托给信任的代表。
+              {t('governance.delegateVotingDesc')}
             </p>
             <input
               type="text"
-              placeholder="输入代表地址 (0x...)"
+              placeholder={t('governance.delegateAddress')}
               className="w-full px-4 py-3 rounded-xl bg-background-dark border border-white/10 text-white text-xs placeholder:text-gray-600 focus:border-primary/50 focus:outline-none mb-3"
             />
             <button className="w-full py-2.5 rounded-xl border border-white/10 text-xs font-bold hover:bg-white/5 transition-all">
-              委托投票权
+              {t('governance.delegateAction')}
             </button>
           </div>
         </div>

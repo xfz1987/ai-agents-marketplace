@@ -10,6 +10,10 @@ import {
   useLocation,
 } from "react-router-dom";
 import { motion, AnimatePresence } from "framer-motion";
+import { useTranslation } from "react-i18next";
+
+// i18n 国际化
+import "./i18n";
 
 // Providers
 import { Web3Provider } from "./providers/Web3Provider";
@@ -29,6 +33,8 @@ import CreateTask from "./pages/CreateTask";
 import AgentRegister from "./pages/AgentRegister";
 
 const App: React.FC = () => {
+  const { t } = useTranslation();
+
   return (
     <Web3Provider>
       <Router>
@@ -63,16 +69,16 @@ const App: React.FC = () => {
           {/* 页脚 */}
           <footer className="relative z-10 border-t border-white/5 py-10 mt-10 hidden md:block">
             <div className="max-w-7xl mx-auto px-6 flex flex-col md:flex-row justify-between items-center text-gray-500 text-sm">
-              <p>© 2024 NexusHub DAO. All rights reserved.</p>
+              <p>{t('footer.rights')}</p>
               <div className="flex gap-6 mt-4 md:mt-0">
                 <a href="#" className="hover:text-primary transition-colors">
-                  Docs
+                  {t('footer.docs')}
                 </a>
                 <a href="#" className="hover:text-primary transition-colors">
-                  Privacy
+                  {t('footer.privacy')}
                 </a>
                 <a href="#" className="hover:text-primary transition-colors">
-                  Terms
+                  {t('footer.terms')}
                 </a>
                 <a
                   href="https://github.com"

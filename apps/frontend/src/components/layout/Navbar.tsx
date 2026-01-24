@@ -5,17 +5,20 @@
 import React from "react";
 import { Link, useLocation } from "react-router-dom";
 import { motion } from "framer-motion";
+import { useTranslation } from "react-i18next";
 import { WalletButton } from "../common/WalletButton";
+import { LanguageSwitcher } from "../common/LanguageSwitcher";
 
 const navItems = [
-  { name: "市场", path: "/" },
-  { name: "金融", path: "/finance" },
-  { name: "DAO", path: "/governance" },
-  { name: "个人", path: "/profile" },
+  { nameKey: "nav.market", path: "/" },
+  { nameKey: "nav.finance", path: "/finance" },
+  { nameKey: "nav.dao", path: "/governance" },
+  { nameKey: "nav.profile", path: "/profile" },
 ];
 
 export const Navbar: React.FC = () => {
   const location = useLocation();
+  const { t } = useTranslation();
 
   return (
     <header className="sticky top-0 z-50 border-b border-white/5 bg-background-dark/80 backdrop-blur-md">
@@ -54,20 +57,17 @@ export const Navbar: React.FC = () => {
                   transition={{ type: "spring", bounce: 0.2, duration: 0.6 }}
                 />
               )}
-              <span className="relative z-10">{item.name}</span>
+              <span className="relative z-10">{t(item.nameKey)}</span>
             </Link>
           ))}
         </nav>
 
         {/* Right Section */}
         <div className="flex items-center gap-4">
-          {/* 语言切换 */}
-          <button className="hidden lg:flex items-center gap-1 text-[10px] font-bold text-gray-500 hover:text-white uppercase tracking-wider">
-            CN{" "}
-            <span className="material-symbols-outlined text-sm">
-              expand_more
-            </span>
-          </button>
+          {/* 语言切换 - sm 及以上屏幕显示 */}
+          <div className="hidden sm:block">
+            <LanguageSwitcher />
+          </div>
 
           {/* 钱包连接按钮 */}
           <WalletButton />
