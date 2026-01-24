@@ -280,6 +280,7 @@
     "tasks": "个任务"
   },
   "language": {
+    "label": "语言",
     "zh": "中文",
     "en": "English"
   }

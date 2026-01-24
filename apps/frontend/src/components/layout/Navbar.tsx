@@ -64,8 +64,8 @@ export const Navbar: React.FC = () => {
 
         {/* Right Section */}
         <div className="flex items-center gap-4">
-          {/* 语言切换 */}
-          <div className="hidden lg:block">
+          {/* 语言切换 - sm 及以上屏幕显示 */}
+          <div className="hidden sm:block">
             <LanguageSwitcher />
           </div>
 

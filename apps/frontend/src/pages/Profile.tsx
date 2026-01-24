@@ -7,6 +7,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { useAccount } from 'wagmi';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
+import { LanguageSwitcher } from '../components/common/LanguageSwitcher';
 
 import { ProfileHeader } from '../components/profile/ProfileHeader';
 import { TaskHistory } from '../components/profile/TaskHistory';
@@ -158,6 +159,14 @@ const Profile: React.FC = () => {
             </span>
             {t('common.backToHome')}
           </Link>
+
+          {/* 移动端语言切换 */}
+          <div className="mt-6 pt-6 border-t border-white/5 sm:hidden">
+            <div className="flex items-center justify-between">
+              <span className="text-sm text-gray-400">{t('language.label')}</span>
+              <LanguageSwitcher />
+            </div>
+          </div>
         </motion.div>
       </div>
     );
@@ -212,6 +221,23 @@ const Profile: React.FC = () => {
           </AnimatePresence>
         </div>
       </div>
+
+      {/* 移动端设置区域 - 仅在 sm 以下屏幕显示 */}
+      <motion.div
+        initial={{ opacity: 0, y: 20 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ delay: 0.2 }}
+        className="sm:hidden p-4 rounded-2xl bg-surface-card border border-white/5"
+      >
+        <h3 className="text-sm font-bold text-gray-300 mb-4">{t('profile.settings')}</h3>
+        <div className="flex items-center justify-between">
+          <div className="flex items-center gap-2">
+            <span className="material-symbols-outlined text-gray-400 text-lg">language</span>
+            <span className="text-sm text-gray-400">{t('language.label')}</span>
+          </div>
+          <LanguageSwitcher />
+        </div>
+      </motion.div>
     </div>
   );
 };
