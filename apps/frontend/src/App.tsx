@@ -34,6 +34,7 @@ import TaskDetail from './pages/TaskDetail';
 import CreateTask from './pages/CreateTask';
 import AgentRegister from './pages/AgentRegister';
 import AgentsPage from './pages/AgentsPage';
+// import { TestAgent } from './pages/TestAgent';
 
 const App: React.FC = () => {
   const { t } = useTranslation();
@@ -62,7 +63,8 @@ const App: React.FC = () => {
           <main className="relative z-10 pt-4 pb-24 md:pb-10 min-h-[calc(100vh-64px)]">
             <PageTransition>
               <Routes>
-                <Route path="/" element={<Marketplace />} />
+                {/* <Route path="/" element={<TestAgent />} /> */}
+                {/* <Route path="/" element={<Marketplace />} /> */}
                 <Route path="/agents" element={<AgentsPage />} />
                 <Route path="/finance" element={<Finance />} />
                 <Route path="/governance" element={<Governance />} />
