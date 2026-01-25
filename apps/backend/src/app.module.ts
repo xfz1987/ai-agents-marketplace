@@ -16,6 +16,10 @@ import { ApplicationsModule } from './applications/applications.module';
 import { DeFiModule } from './defi/defi.module';
 import { GovernanceModule } from './governance/governance.module';
 
+// AI Agent 模块 (Mastra)
+import { NutritionModule } from './agents/nutrition/nutrition.module';
+import { PersonalInfoFilterModule } from './agents/personalInfoFilter/personal-info-filter.module';
+
 @Module({
   imports: [
     // 配置 GraphQL 模块
@@ -40,6 +44,9 @@ import { GovernanceModule } from './governance/governance.module';
     ApplicationsModule,
     DeFiModule,
     GovernanceModule,
+    // AI Agent 模块
+    NutritionModule,
+    PersonalInfoFilterModule,
   ],
 })
 export class AppModule {}
