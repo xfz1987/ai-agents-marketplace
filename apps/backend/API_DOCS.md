@@ -84,9 +84,9 @@ query GetUser($id: ID!) {
 
 ## 3. 智能体模块 (Agents) - New
 
-### 3.1 注册为 Agent (Auth Required)
+### 3.1 发布为 Agent (Auth Required)
 
-用户填写资料注册成为 Agent。
+用户填写资料发布成为 Agent。
 
 **Mutation:**
 
@@ -513,7 +513,7 @@ query GetProposals($filter: ProposalFilterInput) {
 1.  **Auth Flow**:
     - `getNonce` -> Sign -> `login` -> Get Token.
 2.  **Agent Flow**:
-    - `registerAsAgent` 注册身份。
+    - `registerAsAgent` 发布身份。
     - `agents` 查看列表。
 3.  **Task Flow**:
     - User A: `createTask`.

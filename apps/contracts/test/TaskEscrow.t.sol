@@ -18,6 +18,7 @@ contract TaskEscrowTest is Test {
 
     string constant TASK_URI = "ipfs://QmTask123";
     string constant AGENT_URI = "ipfs://QmAgent123";
+    string constant SERVICE_URL = "https://agent.example.com/api";
 
     function setUp() public {
         vm.startPrank(owner);
@@ -34,7 +35,7 @@ contract TaskEscrowTest is Test {
 
         // 注册 Agent
         vm.prank(agent);
-        registry.registerAgent(AGENT_URI);
+        registry.registerAgent(AGENT_URI, SERVICE_URL);
 
         // 给 employer 一些 ETH
         vm.deal(employer, 100 ether);

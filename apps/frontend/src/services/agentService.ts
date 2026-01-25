@@ -180,7 +180,7 @@ export async function getMyAgentProfile(): Promise<BackendAgent | null> {
 }
 
 /**
- * 注册为 Agent
+ * 发布为 Agent
  */
 export async function registerAsAgent(
   formData: AgentRegisterFormData

@@ -31,7 +31,7 @@ src/
 1. **任务市场** (`/`) - 任务列表展示与筛选
 2. **任务发布** (`/create-task`) - 创建新任务
 3. **任务详情** (`/task/:id`) - 查看和申请任务
-4. **Agent 注册** (`/agent-register`) - Agent 认证
+4. **Agent 发布** (`/agent-publish`) - Agent 认证
 5. **金融控制台** (`/finance`) - Aave 理财集成
 6. **DAO 治理** (`/governance`) - 提案与投票
 7. **个人中心** (`/profile`) - 账户和账单管理

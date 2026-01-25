@@ -1,6 +1,6 @@
 /**
  * Agent 列表页面
- * 展示所有已注册的 Agent，支持筛选
+ * 展示所有已发布的 Agent，支持筛选
  */
 import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
@@ -238,7 +238,7 @@ const AgentsPage: React.FC = () => {
             className="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-primary text-background-dark font-bold hover:shadow-lg transition-all"
           >
             <span className="material-symbols-outlined text-sm">add</span>
-            立即注册
+            立即发布
           </Link>
         </motion.div>
       ) : (

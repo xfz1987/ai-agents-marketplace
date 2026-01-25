@@ -15,10 +15,10 @@ export class AgentsService {
   constructor(private prisma: PrismaService) {}
 
   /**
-   * 注册为 Agent
+   * 发布为 Agent
    */
   async register(userId: string, input: CreateAgentInput) {
-    // 检查是否已注册
+    // 检查是否已发布
     const existing = await this.prisma.agentProfile.findUnique({
       where: { userId },
     });
