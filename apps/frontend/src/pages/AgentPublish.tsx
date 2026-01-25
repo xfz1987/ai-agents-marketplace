@@ -22,7 +22,7 @@ import { useCheckBalance, useAuth } from '../hooks';
 import type { TxStatus } from '../hooks/useTxStatus';
 import { toast } from '../utils/toast';
 import { TxProgressModal } from '../components/common/TxProgressModal';
-import { registerAsAgent } from '../services/agentService';
+import { registerAsAgent, updateAgentProfile } from '../services/agentService';
 import { isAuthenticated } from '../services/authService';
 
 import { SERVICE_LEVELS } from '../constants/agent';
@@ -251,8 +251,12 @@ const AgentPublish: React.FC = () => {
       // Here we assume optimism for demo or wait a bit
       await new Promise((r) => setTimeout(r, 2000));
 
-      // 3. 调用后端 API 索引数据
-      const agent = await registerAsAgent(values);
+      // 3. 调用后端 API 索引数据（根据是否已注册决定调用注册或更新接口）
+      if (isAlreadyRegistered) {
+        await updateAgentProfile(values);
+      } else {
+        await registerAsAgent(values);
+      }
 
       setTxStatus('success');
       toast.success({ message: '发布成功，已跳转到个人页面。' });
