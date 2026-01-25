@@ -63,7 +63,6 @@ const App: React.FC = () => {
           <main className="relative z-10 pt-4 pb-24 md:pb-10 min-h-[calc(100vh-64px)]">
             <PageTransition>
               <Routes>
-                {/* <Route path="/" element={<TestAgent />} /> */}
                 <Route path="/" element={<Marketplace />} />
                 <Route path="/agents" element={<AgentsPage />} />
                 <Route path="/agents/:id" element={<AgentDetail />} />

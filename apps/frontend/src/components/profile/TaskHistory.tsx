@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
 
 interface TaskHistoryItem {
-  id: number;
+  id: string;
   title: string;
   status: 'in_progress' | 'completed' | 'disputed';
   budget: string;
