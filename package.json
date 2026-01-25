@@ -8,6 +8,10 @@
     "client:prod": "pnpm --filter @market/frontend build",
     "server:dev": "pnpm --filter @market/backend start:dev",
     "server:prod": "pnpm --filter @market/backend build",
+    "contracts:build": "pnpm --filter @ai-agents-marketplace/contracts build",
+    "contracts:test": "pnpm --filter @ai-agents-marketplace/contracts test",
+    "contracts:anvil": "pnpm --filter @ai-agents-marketplace/contracts anvil",
+    "contracts:deploy:local": "pnpm --filter @ai-agents-marketplace/contracts deploy:local",
     "publish": "lerna publish",
     "prepare": "husky"
   },
