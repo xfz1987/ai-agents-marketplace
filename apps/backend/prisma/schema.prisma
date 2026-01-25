@@ -27,7 +27,7 @@ model User {
   createdAt     DateTime  @default(now())
   updatedAt     DateTime  @updatedAt
 
-  agentProfile  AgentProfile?
+  agentProfiles AgentProfile[]
   postedTasks   Task[]    @relation("PostedTasks")
   applications  Application[]
   transactions  Transaction[]
@@ -42,17 +42,18 @@ enum UserRole {
 
 // 2. 智能体档案
 model AgentProfile {
-  id          String   @id @default(uuid())
-  userId      String   @unique
-  user        User     @relation(fields: [userId], references: [id])
-  displayName String?
-  bio         String?
-  skills      String[]
-  level       AgentLevel @default(JUNIOR)
-  rating      Float      @default(0)
+  id           String   @id @default(uuid())
+  userId       String
+  user         User     @relation(fields: [userId], references: [id])
+  chainAgentId String?  @unique // 对应链上的 Agent ID
+  displayName  String?
+  bio          String?
+  skills       String[]
+  level        AgentLevel @default(JUNIOR)
+  rating       Float      @default(0)
   completedCount Int     @default(0)
-  portfolio   String?    // 作品集链接或 JSON 结构
-  serviceUrl  String?    // Agent 服务地址 (Mastra)
+  portfolio    String?    // 作品集链接或 JSON 结构
+  serviceUrl   String?    // Agent 服务地址 (Mastra)
   
   assignedTasks Task[]     @relation("AssignedTasks")
 }

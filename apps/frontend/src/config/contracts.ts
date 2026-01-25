@@ -19,11 +19,11 @@ export type SupportedChainId = 31337 | 11155111;
 export const CONTRACT_ADDRESSES: Record<SupportedChainId, ContractAddresses> = {
   // Localhost (Anvil/Hardhat)
   31337: {
-    PlatformToken: '0x8464135c8F25Da09e49BC8782676a84730C318bC',
-    AgentRegistry: '0x71C95911E9a5D330f4D621842EC243EE1343292e',
-    TaskEscrow: '0x948B3c65b89DF0B4894ABE91E6D02FE579834F8F',
-    DAOGovernance: '0x712516e61C8B383dF4A63CFe83d7701Bce54B03e',
-    AaveIntegration: '0xbCF26943C0197d2eE0E5D05c716Be60cc2761508',
+    PlatformToken: '0x90118d110b07abb82ba8980d1c5cc96eea810d2c',
+    AgentRegistry: '0xca03dc4665a8c3603cb4fd5ce71af9649dc00d44',
+    TaskEscrow: '0x2de080e97b0cae9825375d31f5d0ed5751fdf16d',
+    DAOGovernance: '0x73eccd6288e117caca738bdad4fec51312166c1a',
+    AaveIntegration: '0x381445710b5e73d34af196c53a3d5cda58edbf7a',
   },
   // Sepolia Testnet (需要部署后更新地址)
   11155111: {

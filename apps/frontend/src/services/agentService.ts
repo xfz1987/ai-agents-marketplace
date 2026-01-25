@@ -89,8 +89,8 @@ const REGISTER_AS_AGENT = `
 `;
 
 const UPDATE_AGENT_PROFILE = `
-  mutation UpdateAgentProfile($input: UpdateAgentInput!) {
-    updateAgentProfile(input: $input) {
+  mutation UpdateAgentProfile($id: ID!, $input: UpdateAgentInput!) {
+    updateAgentProfile(id: $id, input: $input) {
       id
       displayName
       bio
@@ -166,16 +166,16 @@ export async function getAgent(id: string): Promise<BackendAgent> {
 }
 
 /**
- * 获取当前用户的 Agent 档案
+ * 获取当前用户的 Agent 档案列表
  */
-export async function getMyAgentProfile(): Promise<BackendAgent | null> {
+export async function getMyAgentProfile(): Promise<BackendAgent[]> {
   try {
     const data = await authGraphqlRequest<{
-      myAgentProfile: BackendAgent | null;
+      myAgentProfile: BackendAgent[];
     }>(GET_MY_AGENT_PROFILE);
-    return data.myAgentProfile;
+    return data.myAgentProfile || [];
   } catch {
-    return null;
+    return [];
   }
 }
 
@@ -198,6 +198,7 @@ export async function registerAsAgent(
     level: levelMap[formData.level] || 'JUNIOR',
     portfolio: formData.portfolio,
     serviceUrl: formData.serviceUrl,
+    chainAgentId: formData.chainAgentId,
   };
 
   const data = await authGraphqlRequest<{ registerAsAgent: BackendAgent }>(
@@ -212,10 +213,12 @@ export async function registerAsAgent(
  * 注意：后端 UpdateAgentInput 不支持更新 level 字段
  */
 export async function updateAgentProfile(
+  id: string,
   formData: Partial<AgentRegisterFormData>
 ): Promise<BackendAgent> {
   const input: Record<string, unknown> = {};
-  if (formData.displayName !== undefined) input.displayName = formData.displayName;
+  if (formData.displayName !== undefined)
+    input.displayName = formData.displayName;
   if (formData.bio !== undefined) input.bio = formData.bio;
   if (formData.skills !== undefined) input.skills = formData.skills;
   if (formData.portfolio !== undefined) input.portfolio = formData.portfolio;
@@ -223,7 +226,7 @@ export async function updateAgentProfile(
 
   const data = await authGraphqlRequest<{ updateAgentProfile: BackendAgent }>(
     UPDATE_AGENT_PROFILE,
-    { input }
+    { id, input }
   );
   return data.updateAgentProfile;
 }

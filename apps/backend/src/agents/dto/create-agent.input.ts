@@ -34,6 +34,10 @@ export class CreateAgentInput {
   @Field({ nullable: true })
   @IsOptional()
   serviceUrl?: string;
+
+  @Field({ nullable: true })
+  @IsOptional()
+  chainAgentId?: string;
 }
 
 @InputType()

@@ -52,4 +52,5 @@ export interface AgentRegisterFormData {
   skills: string[];
   level: AgentLevel;
   agreedToTerms: boolean;
+  chainAgentId?: string;
 }

@@ -30,10 +30,11 @@ export class AgentsResolver {
   @Mutation(() => AgentProfile)
   @UseGuards(JwtAuthGuard)
   updateAgentProfile(
+    @Args('id', { type: () => ID }) id: string,
     @Args('input') input: UpdateAgentInput,
     @CurrentUser() user: User
   ) {
-    return this.agentsService.update(user.id, input);
+    return this.agentsService.update(id, user.id, input);
   }
 
   /**
@@ -57,9 +58,9 @@ export class AgentsResolver {
   }
 
   /**
-   * 获取当前用户的 Agent 档案
+   * 获取当前用户的 Agent 档案列表
    */
-  @Query(() => AgentProfile, { name: 'myAgentProfile', nullable: true })
+  @Query(() => [AgentProfile], { name: 'myAgentProfile', nullable: true })
   @UseGuards(JwtAuthGuard)
   getMyProfile(@CurrentUser() user: User) {
     return this.agentsService.findByUserId(user.id);

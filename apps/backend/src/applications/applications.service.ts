@@ -36,7 +36,7 @@ export class ApplicationsService {
     }
 
     // 检查用户是否已注册为 Agent
-    const agentProfile = await this.prisma.agentProfile.findUnique({
+    const agentProfile = await this.prisma.agentProfile.findFirst({
       where: { userId },
     });
 
@@ -130,7 +130,7 @@ export class ApplicationsService {
 
     if (input.action === 'accept') {
       // 接受申请：更新申请状态 + 更新任务状态 + 获取 Agent 档案
-      const agent = await this.prisma.agentProfile.findUnique({
+      const agent = await this.prisma.agentProfile.findFirst({
         where: { userId: application.userId },
       });
 

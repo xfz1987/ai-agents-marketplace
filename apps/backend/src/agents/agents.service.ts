@@ -1,9 +1,5 @@
-import {
-  Injectable,
-  NotFoundException,
-  ConflictException,
-} from '@nestjs/common';
-// HMR Trigger
+import { Injectable, NotFoundException } from '@nestjs/common';
+// HR TMrigger
 import { PrismaService } from '../prisma/prisma.service';
 import type {
   CreateAgentInput,
@@ -18,14 +14,8 @@ export class AgentsService {
    * 发布为 Agent
    */
   async register(userId: string, input: CreateAgentInput) {
-    // 检查是否已发布
-    const existing = await this.prisma.agentProfile.findUnique({
-      where: { userId },
-    });
-
-    if (existing) {
-      throw new ConflictException('User is already registered as an agent');
-    }
+    // 移除已注册检查，允许用户拥有多个 Agent
+    // 但我们可以检查是否已经有完全相同的 serviceUrl 或其他业务唯一性限制，这里暂时完全放开
 
     return this.prisma.agentProfile.create({
       data: {
@@ -37,6 +27,7 @@ export class AgentsService {
         portfolio: input.portfolio,
         // @ts-ignore: Prisma client type generation issue
         serviceUrl: input.serviceUrl,
+        chainAgentId: input.chainAgentId,
       },
       include: { user: true },
     });
@@ -76,11 +67,12 @@ export class AgentsService {
   }
 
   /**
-   * 根据用户 ID 获取 Agent 档案
+   * 根据用户 ID 获取 Agent 档案列表
    */
   async findByUserId(userId: string) {
-    return this.prisma.agentProfile.findUnique({
+    return this.prisma.agentProfile.findMany({
       where: { userId },
+      orderBy: { id: 'desc' },
       include: { user: true },
     });
   }
@@ -88,17 +80,22 @@ export class AgentsService {
   /**
    * 更新 Agent 档案
    */
-  async update(userId: string, input: UpdateAgentInput) {
-    const agent = await this.prisma.agentProfile.findUnique({
-      where: { userId },
+  /**
+   * 更新 Agent 档案
+   */
+  async update(id: string, userId: string, input: UpdateAgentInput) {
+    // 1. 查找指定 ID 且属于该用户的 Agent
+    const agent = await this.prisma.agentProfile.findFirst({
+      where: { id, userId },
     });
 
     if (!agent) {
-      throw new NotFoundException('Agent profile not found');
+      throw new NotFoundException('Agent profile not found or access denied');
     }
 
+    // 2. 使用 ID 进行更新
     return this.prisma.agentProfile.update({
-      where: { userId },
+      where: { id },
       data: {
         ...(input.displayName && { displayName: input.displayName }),
         ...(input.bio !== undefined && { bio: input.bio }),
