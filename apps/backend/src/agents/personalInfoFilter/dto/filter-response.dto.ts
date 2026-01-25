@@ -1,4 +1,4 @@
-import { ObjectType, Field, registerEnumType } from '@nestjs/graphql';
+import { ObjectType, Field, Int, registerEnumType } from '@nestjs/graphql';
 
 export enum Priority {
   HIGH = 'HIGH', // 需要立即行动
@@ -76,6 +76,30 @@ export class DailySummary {
 }
 
 @ObjectType()
+export class FetchSourceResult {
+  @Field(() => Int)
+  count: number;
+
+  @Field({ nullable: true })
+  error?: string;
+}
+
+@ObjectType()
+export class FetchSummary {
+  @Field(() => FetchSourceResult, { nullable: true })
+  github?: FetchSourceResult;
+
+  @Field(() => FetchSourceResult, { nullable: true })
+  calendar?: FetchSourceResult;
+
+  @Field(() => Int)
+  totalFetched: number;
+
+  @Field()
+  fetchedAt: string;
+}
+
+@ObjectType()
 export class FilterResponse {
   @Field()
   success: boolean;
@@ -88,6 +112,9 @@ export class FilterResponse {
 
   @Field(() => DailySummary, { nullable: true })
   dailySummary?: DailySummary;
+
+  @Field(() => FetchSummary, { nullable: true })
+  fetchSummary?: FetchSummary; // 自动抓取的统计信息
 
   @Field({ nullable: true })
   error?: string;
