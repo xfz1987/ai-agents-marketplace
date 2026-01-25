@@ -41,7 +41,7 @@ export const Hero: React.FC = () => {
               {t('home.createTask')}
             </Link>
             <Link
-              to="/agent-register"
+              to="/agent-publish"
               className="px-8 py-3.5 rounded-xl bg-surface-dark border border-white/10 text-white font-bold font-display hover:bg-white/5 transition-all active:scale-95"
             >
               {t('home.applyAgent')}

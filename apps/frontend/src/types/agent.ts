@@ -48,6 +48,7 @@ export interface AgentRegisterFormData {
   displayName: string;
   bio?: string;
   portfolio?: string;
+  serviceUrl: string;
   skills: string[];
   level: AgentLevel;
   agreedToTerms: boolean;

@@ -63,4 +63,18 @@ export class AuthService {
       user,
     };
   }
+
+  async generateMastraToken(userId: string): Promise<string> {
+    const user = await this.userService.findById(userId);
+    if (!user) throw new UnauthorizedException('User not found');
+
+    // 生成专门用于 Mastra 的 Token，可以包含特殊 audience 或 claim
+    const payload = {
+      sub: user.id,
+      aud: 'mastra-service',
+      walletAddress: user.walletAddress,
+    };
+
+    return this.jwtService.sign(payload, { expiresIn: '1h' });
+  }
 }

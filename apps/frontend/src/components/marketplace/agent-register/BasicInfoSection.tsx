@@ -77,6 +77,29 @@ export const BasicInfoSection: React.FC = () => {
           <p className="text-xs text-accent">{errors.portfolio.message}</p>
         )}
       </div>
+
+      <div className="space-y-2">
+        <label className="text-sm font-bold text-gray-400">
+          Agent 服务接口 (Mastra) *
+        </label>
+        <div className="relative">
+          <input
+            type="url"
+            {...register('serviceUrl')}
+            placeholder="https://mastra.ai/services/..."
+            className="w-full px-4 py-3 rounded-xl bg-background-dark border border-white/10 text-white placeholder:text-gray-600 focus:border-primary/50 focus:outline-none transition-colors pl-11"
+          />
+          <div className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-500">
+            <span className="material-symbols-outlined text-[20px]">api</span>
+          </div>
+        </div>
+        {errors.serviceUrl && (
+          <p className="text-xs text-accent">{errors.serviceUrl.message}</p>
+        )}
+        <p className="text-[10px] text-gray-500">
+          仅支持 Mastra 平台托管的服务接口。
+        </p>
+      </div>
     </motion.div>
   );
 };

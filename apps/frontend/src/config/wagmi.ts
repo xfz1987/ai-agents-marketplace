@@ -3,6 +3,7 @@
  * 集成 RainbowKit + wagmi，支持 MetaMask、WalletConnect 等主流钱包
  */
 import { getDefaultConfig } from '@rainbow-me/rainbowkit';
+import { injectedWallet } from '@rainbow-me/rainbowkit/wallets';
 import {
   mainnet,
   sepolia,
@@ -25,19 +26,31 @@ export const localNetwork = defineChain({
   rpcUrls: {
     default: { http: ['http://127.0.0.1:8545'] },
   },
-  blockExplorers: {
-    default: { name: 'Local', url: 'http://127.0.0.1:8545' },
-  },
-  testnet: true,
 });
 
 // WalletConnect 项目 ID（需要在 https://cloud.walletconnect.com 申请）
 const WALLET_CONNECT_PROJECT_ID =
-  import.meta.env.VITE_WALLET_CONNECT_PROJECT_ID || 'demo-project-id';
+  import.meta.env.VITE_WALLET_CONNECT_PROJECT_ID?.trim();
+
+const WALLET_LIST = WALLET_CONNECT_PROJECT_ID
+  ? undefined
+  : [
+      {
+        groupName: 'Installed',
+        wallets: [injectedWallet],
+      },
+    ];
+
+if (!WALLET_CONNECT_PROJECT_ID) {
+  console.warn(
+    '[WalletConnect] 未配置 VITE_WALLET_CONNECT_PROJECT_ID，已降级为仅支持注入式钱包（如 MetaMask）。'
+  );
+}
 
 export const wagmiConfig = getDefaultConfig({
   appName: 'NexusHub - Web3 Agent Marketplace',
-  projectId: WALLET_CONNECT_PROJECT_ID,
+  projectId: WALLET_CONNECT_PROJECT_ID || 'local-project-id',
+  wallets: WALLET_LIST,
   chains: [localNetwork, mainnet, sepolia, polygon, arbitrum, optimism],
   ssr: false,
 });
