@@ -9,6 +9,7 @@ import {
   FilterRequestInput,
   AutoFetchFilterInput,
   InfoSource,
+  ReportType,
 } from './dto/filter-request.input';
 import {
   FilterResponse,
@@ -523,14 +524,14 @@ export class PersonalInfoFilterService {
   private async runFilterWorkflow(
     items: Array<{
       id: string;
-      source: InfoSource | string;
+      source: InfoSource;
       title: string;
       content: string;
       sender?: string;
       timestamp: string;
       link?: string;
     }>,
-    reportType: string,
+    reportType: ReportType,
     userInterests?: string,
     userContext?: string
   ): Promise<FilterResponse> {
