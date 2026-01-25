@@ -47,4 +47,7 @@ export class AgentProfile {
 
   @Field({ nullable: true })
   portfolio?: string;
+
+  @Field({ nullable: true })
+  serviceUrl?: string;
 }

@@ -22,6 +22,7 @@ contract AgentRegistry is Ownable, Pausable {
     /// @notice Agent 信息结构体
     struct Agent {
         string metadataURI;         // IPFS 元数据链接
+        string serviceUrl;          // Agent 服务 API 地址 (Mastra)
         AgentLevel level;           // 当前等级
         uint256 completedTasks;     // 已完成任务数
         uint256 totalEarnings;      // 历史总收入
@@ -45,9 +46,11 @@ contract AgentRegistry is Ownable, Pausable {
     error NotRegistered();
     error OnlyTaskEscrow();
     error InvalidMetadataURI();
+    error InvalidServiceUrl();
 
-    event AgentRegistered(address indexed agent, string metadataURI);
+    event AgentRegistered(address indexed agent, string metadataURI, string serviceUrl);
     event AgentUpdated(address indexed agent, string metadataURI);
+    event AgentServiceUrlUpdated(address indexed agent, string serviceUrl);
     event AgentDeactivated(address indexed agent);
     event AgentLevelUp(address indexed agent, AgentLevel newLevel);
     event TaskEscrowUpdated(address indexed newTaskEscrow);
@@ -74,15 +77,18 @@ contract AgentRegistry is Ownable, Pausable {
     }
 
     /**
-     * @notice 注册为 Agent
+     * @notice 注册为 Agent (服务发布)
      * @param metadataURI IPFS 元数据链接（包含技能、简介等）
+     * @param serviceUrl Agent 服务 API 地址 (必须指向 Mastra 平台)
      */
-    function registerAgent(string calldata metadataURI) external whenNotPaused {
+    function registerAgent(string calldata metadataURI, string calldata serviceUrl) external whenNotPaused {
         if (agents[msg.sender].registeredAt != 0) revert AlreadyRegistered();
         if (bytes(metadataURI).length == 0) revert InvalidMetadataURI();
+        if (bytes(serviceUrl).length == 0) revert InvalidServiceUrl();
 
         agents[msg.sender] = Agent({
             metadataURI: metadataURI,
+            serviceUrl: serviceUrl,
             level: AgentLevel.BRONZE,
             completedTasks: 0,
             totalEarnings: 0,
@@ -91,7 +97,7 @@ contract AgentRegistry is Ownable, Pausable {
         });
 
         totalAgents++;
-        emit AgentRegistered(msg.sender, metadataURI);
+        emit AgentRegistered(msg.sender, metadataURI, serviceUrl);
     }
 
     /**
@@ -102,6 +108,16 @@ contract AgentRegistry is Ownable, Pausable {
         if (bytes(metadataURI).length == 0) revert InvalidMetadataURI();
         agents[msg.sender].metadataURI = metadataURI;
         emit AgentUpdated(msg.sender, metadataURI);
+    }
+
+    /**
+     * @notice 更新 Agent 服务地址
+     * @param serviceUrl 新的服务 API 地址
+     */
+    function updateServiceUrl(string calldata serviceUrl) external onlyRegistered whenNotPaused {
+        if (bytes(serviceUrl).length == 0) revert InvalidServiceUrl();
+        agents[msg.sender].serviceUrl = serviceUrl;
+        emit AgentServiceUrlUpdated(msg.sender, serviceUrl);
     }
 
     /**

@@ -17,7 +17,10 @@ const GET_AGENTS = `
       level
       rating
       completedCount
+      rating
+      completedCount
       portfolio
+      serviceUrl
       user {
         id
         walletAddress
@@ -39,7 +42,10 @@ const GET_AGENT = `
       level
       rating
       completedCount
+      rating
+      completedCount
       portfolio
+      serviceUrl
       user {
         id
         walletAddress
@@ -128,6 +134,7 @@ export interface BackendAgent {
   rating: number;
   completedCount: number;
   portfolio?: string;
+  serviceUrl?: string;
   user?: {
     id: string;
     walletAddress: string;
@@ -190,6 +197,7 @@ export async function registerAsAgent(
     skills: formData.skills,
     level: levelMap[formData.level] || 'JUNIOR',
     portfolio: formData.portfolio,
+    serviceUrl: formData.serviceUrl,
   };
 
   const data = await authGraphqlRequest<{ registerAsAgent: BackendAgent }>(
