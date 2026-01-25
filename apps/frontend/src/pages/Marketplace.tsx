@@ -33,7 +33,7 @@ const Marketplace: React.FC = () => {
   }, [apiTasks, setTasks]);
 
   return (
-    <div className="space-y-12 py-6">
+    <div className="space-y-12 pt-20 pb-10">
       {/* 新用户引导 */}
       <AnimatePresence>
         {showOnboarding && !isConnected && (
@@ -62,7 +62,7 @@ const Marketplace: React.FC = () => {
                   {t('home.createTask')}
                 </Link>
                 <Link
-                  to="/agent-register"
+                  to="/agent-publish"
                   className="px-4 py-2 rounded-lg border border-white/20 text-white text-sm font-bold hover:bg-white/10 transition-all"
                 >
                   {t('home.registerAgent')}

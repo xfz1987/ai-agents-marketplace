@@ -3,7 +3,7 @@
  * 处理 Web3 钱包登录流程
  */
 import { useState, useCallback } from 'react';
-import { useAccount, useSignMessage } from 'wagmi';
+import { useAccount, useWalletClient } from 'wagmi';
 import {
   getNonce,
   login,
@@ -27,7 +27,7 @@ interface UseAuthResult {
  */
 export function useAuth(): UseAuthResult {
   const { address, isConnected } = useAccount();
-  const { signMessageAsync } = useSignMessage();
+  const { data: walletClient } = useWalletClient();
   const { setAddress, setRole, reset } = useUserStore();
   const [user, setUser] = useState<AuthUser | null>(null);
   const [isLoading, setIsLoading] = useState(false);
@@ -38,14 +38,18 @@ export function useAuth(): UseAuthResult {
       return;
     }
 
+    if (!walletClient) {
+      toast.error({ message: '钱包客户端未就绪，请稍后再试' });
+      return;
+    }
+
     setIsLoading(true);
     try {
       // 1. 获取 nonce
       const { nonce } = await getNonce(address);
 
-      // 2. 请求签名
-      const signature = await signMessageAsync({
-        account: address,
+      // 2. 使用 walletClient 直接签名
+      const signature = await walletClient.signMessage({
         message: nonce,
       });
 
@@ -65,7 +69,7 @@ export function useAuth(): UseAuthResult {
     } finally {
       setIsLoading(false);
     }
-  }, [address, isConnected, signMessageAsync, setAddress, setRole]);
+  }, [address, isConnected, walletClient, setAddress, setRole]);
 
   const signOut = useCallback(() => {
     logout();

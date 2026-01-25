@@ -5,7 +5,13 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { motion } from 'framer-motion';
-import { useAccount } from 'wagmi';
+import {
+  useAccount,
+  useWriteContract,
+  useChainId,
+  usePublicClient,
+  useWalletClient,
+} from 'wagmi';
 import { useForm, FormProvider } from 'react-hook-form';
 import { z } from 'zod';
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -35,14 +41,78 @@ const formSchema = z.object({
     (value) => (value === '' ? undefined : value),
     z.string().url('请输入正确的链接').optional()
   ),
+  serviceUrl: z
+    .string()
+    .url('请输入正确的服务链接')
+    .refine(
+      (val) => val.includes('mastra') || val.includes('localhost'), // Allow localhost for dev
+      '必须是 Mastra 平台的有效服务链接'
+    ),
   skills: z.array(z.string()).min(1, '至少选择 1 个技能'),
   level: z.enum(['starter', 'professional', 'expert']),
-  agreedToTerms: z.literal(true, '请先同意服务条款与隐私政策'),
+  agreedToTerms: z.literal(true, {
+    errorMap: () => ({ message: '请先同意服务条款与隐私政策' }),
+  }),
 });
 
-const AgentRegister: React.FC = () => {
-  const { isConnected } = useAccount();
+const AGENT_REGISTRY_ABI = [
+  {
+    inputs: [
+      { internalType: 'string', name: 'metadataURI', type: 'string' },
+      { internalType: 'string', name: 'serviceUrl', type: 'string' },
+    ],
+    name: 'registerAgent',
+    outputs: [],
+    stateMutability: 'nonpayable',
+    type: 'function',
+  },
+  {
+    inputs: [{ internalType: 'string', name: 'metadataURI', type: 'string' }],
+    name: 'updateMetadata',
+    outputs: [],
+    stateMutability: 'nonpayable',
+    type: 'function',
+  },
+  {
+    inputs: [{ internalType: 'string', name: 'serviceUrl', type: 'string' }],
+    name: 'updateServiceUrl',
+    outputs: [],
+    stateMutability: 'nonpayable',
+    type: 'function',
+  },
+  {
+    inputs: [{ internalType: 'address', name: 'agent', type: 'address' }],
+    name: 'getAgentInfo',
+    outputs: [
+      {
+        components: [
+          { internalType: 'string', name: 'metadataURI', type: 'string' },
+          { internalType: 'string', name: 'serviceUrl', type: 'string' },
+          { internalType: 'uint8', name: 'level', type: 'uint8' },
+          { internalType: 'uint256', name: 'completedTasks', type: 'uint256' },
+          { internalType: 'uint256', name: 'totalEarnings', type: 'uint256' },
+          { internalType: 'uint256', name: 'registeredAt', type: 'uint256' },
+          { internalType: 'bool', name: 'isActive', type: 'bool' },
+        ],
+        internalType: 'struct AgentRegistry.Agent',
+        name: '',
+        type: 'tuple',
+      },
+    ],
+    stateMutability: 'view',
+    type: 'function',
+  },
+] as const;
+
+// AgentRegistry 合约地址（部署脚本中第二个部署的合约）
+const AGENT_REGISTRY_ADDRESS = '0xe7f1725E7734CE288F8367e1Bb143E90bb3F0512';
+
+const AgentPublish: React.FC = () => {
+  const { isConnected, address } = useAccount();
   const navigate = useNavigate();
+  const chainId = useChainId();
+  const publicClient = usePublicClient();
+  const { data: walletClient } = useWalletClient();
   const [txModalOpen, setTxModalOpen] = useState(false);
   const [txStatus, setTxStatus] = useState<TxStatus>('idle');
   const [txHash, setTxHash] = useState<Hex | undefined>(undefined);
@@ -52,6 +122,7 @@ const AgentRegister: React.FC = () => {
   });
   const { t } = useTranslation();
   const { signIn } = useAuth();
+  const { writeContractAsync } = useWriteContract();
 
   const methods = useForm<AgentRegisterFormData>({
     resolver: zodResolver(formSchema),
@@ -59,6 +130,7 @@ const AgentRegister: React.FC = () => {
       displayName: '',
       bio: '',
       portfolio: '',
+      serviceUrl: '',
       skills: [],
       level: 'professional',
       agreedToTerms: false,
@@ -111,21 +183,91 @@ const AgentRegister: React.FC = () => {
     setTxHash(undefined);
 
     try {
-      // 调用后端 API 注册 Agent
+      // 1. 模拟上传 Metadata (实际应上传 IPFS)
+      const metadata = {
+        name: values.displayName,
+        bio: values.bio,
+        skills: values.skills,
+        portfolio: values.portfolio,
+      };
+      const metadataURI = `ipfs://mock_cid_${Date.now()}`;
+      console.log('Metadata uploaded:', metadataURI, metadata);
+
+      // 2. 调用合约注册或更新
+      if (!address) throw new Error('Wallet not connected');
+      if (!walletClient) throw new Error('Wallet client not available');
+
+      // 检查是否已注册
+      const agentInfo = await publicClient.readContract({
+        address: AGENT_REGISTRY_ADDRESS,
+        abi: AGENT_REGISTRY_ABI,
+        functionName: 'getAgentInfo',
+        args: [address],
+      });
+
+      const isAlreadyRegistered = agentInfo.registeredAt > 0n;
+      let hash: `0x${string}`;
+
+      if (isAlreadyRegistered) {
+        // 已注册，调用更新函数
+        console.log('Agent already registered, updating...');
+
+        // 更新 metadata
+        const { request: updateMetadataRequest } = await publicClient.simulateContract({
+          account: address,
+          address: AGENT_REGISTRY_ADDRESS,
+          abi: AGENT_REGISTRY_ABI,
+          functionName: 'updateMetadata',
+          args: [metadataURI],
+        });
+        hash = await walletClient.writeContract(updateMetadataRequest);
+
+        // 更新 serviceUrl
+        const { request: updateServiceUrlRequest } = await publicClient.simulateContract({
+          account: address,
+          address: AGENT_REGISTRY_ADDRESS,
+          abi: AGENT_REGISTRY_ABI,
+          functionName: 'updateServiceUrl',
+          args: [values.serviceUrl],
+        });
+        await walletClient.writeContract(updateServiceUrlRequest);
+      } else {
+        // 新注册
+        const { request } = await publicClient.simulateContract({
+          account: address,
+          address: AGENT_REGISTRY_ADDRESS,
+          abi: AGENT_REGISTRY_ABI,
+          functionName: 'registerAgent',
+          args: [metadataURI, values.serviceUrl],
+        });
+        hash = await walletClient.writeContract(request);
+      }
+
+      console.log('Tx sent:', hash);
+      setTxHash(hash);
+
+      // 等待交易确认 (Mock delay or useWaitForTransactionReceipt)
+      // For UX responsivness we might verify confirmation in background or use hook
+      // Here we assume optimism for demo or wait a bit
+      await new Promise((r) => setTimeout(r, 2000));
+
+      // 3. 调用后端 API 索引数据
       const agent = await registerAsAgent(values);
 
       setTxStatus('success');
-      toast.success({ message: '注册成功，已跳转到个人页面。' });
+      toast.success({ message: '发布成功，已跳转到个人页面。' });
 
       setTimeout(() => {
         setTxModalOpen(false);
         navigate('/profile');
       }, 1000);
     } catch (error) {
+      console.error(error);
       setTxStatus('error');
       toast.error({
         message: error instanceof Error ? error.message : '注册失败，请重试',
       });
+      setTxModalOpen(false);
     }
   };
 
@@ -217,4 +359,4 @@ const AgentRegister: React.FC = () => {
   );
 };
 
-export default AgentRegister;
+export default AgentPublish;

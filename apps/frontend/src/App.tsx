@@ -22,6 +22,8 @@ import { Web3Provider } from './providers/Web3Provider';
 import { Navbar } from './components/layout/Navbar';
 import { MobileNav } from './components/layout/MobileNav';
 import { Toast } from './components/common/Toast';
+// import SplashCursor from './components/reactbits/SplashCursor';
+import Squares from './components/reactbits/Squares';
 
 // Pages
 import Marketplace from './pages/Marketplace';
@@ -30,8 +32,9 @@ import Governance from './pages/Governance';
 import Profile from './pages/Profile';
 import TaskDetail from './pages/TaskDetail';
 import CreateTask from './pages/CreateTask';
-import AgentRegister from './pages/AgentRegister';
+import AgentPublish from './pages/AgentPublish';
 import AgentsPage from './pages/AgentsPage';
+import AgentDetail from './pages/AgentDetail';
 
 const App: React.FC = () => {
   const { t } = useTranslation();
@@ -40,8 +43,18 @@ const App: React.FC = () => {
     <Web3Provider>
       <Router>
         <div className="relative min-h-screen bg-background-dark text-white selection:bg-primary/30 selection:text-primary">
-          {/* 背景网格 */}
-          <div className="fixed inset-0 z-0 pointer-events-none bg-tech-grid opacity-20" />
+          {/* 动态背景 & 交互特效 */}
+          {/* <SplashCursor /> */}
+          <div className="fixed inset-0 z-0 pointer-events-none opacity-30">
+            <Squares
+              direction="diagonal"
+              speed={0.5}
+              squareSize={60}
+              borderColor="#2a3a38"
+              hoverFillColor="#00c2b5"
+              backgroundColor="#0f1716"
+            />
+          </div>
 
           {/* 顶部导航 */}
           <Navbar />
@@ -52,12 +65,13 @@ const App: React.FC = () => {
               <Routes>
                 <Route path="/" element={<Marketplace />} />
                 <Route path="/agents" element={<AgentsPage />} />
+                <Route path="/agents/:id" element={<AgentDetail />} />
                 <Route path="/finance" element={<Finance />} />
                 <Route path="/governance" element={<Governance />} />
                 <Route path="/profile" element={<Profile />} />
                 <Route path="/task/:id" element={<TaskDetail />} />
                 <Route path="/create-task" element={<CreateTask />} />
-                <Route path="/agent-register" element={<AgentRegister />} />
+                <Route path="/agent-publish" element={<AgentPublish />} />
               </Routes>
             </PageTransition>
           </main>

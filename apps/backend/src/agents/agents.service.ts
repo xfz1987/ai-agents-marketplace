@@ -3,6 +3,7 @@ import {
   NotFoundException,
   ConflictException,
 } from '@nestjs/common';
+// HMR Trigger
 import { PrismaService } from '../prisma/prisma.service';
 import type {
   CreateAgentInput,
@@ -34,6 +35,8 @@ export class AgentsService {
         skills: input.skills,
         level: input.level,
         portfolio: input.portfolio,
+        // @ts-ignore: Prisma client type generation issue
+        serviceUrl: input.serviceUrl,
       },
       include: { user: true },
     });
@@ -101,6 +104,8 @@ export class AgentsService {
         ...(input.bio !== undefined && { bio: input.bio }),
         ...(input.skills && { skills: input.skills }),
         ...(input.portfolio !== undefined && { portfolio: input.portfolio }),
+        // @ts-ignore: Prisma client type generation issue
+        ...(input.serviceUrl !== undefined && { serviceUrl: input.serviceUrl }),
       },
       include: { user: true },
     });

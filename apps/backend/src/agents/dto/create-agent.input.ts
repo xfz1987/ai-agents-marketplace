@@ -30,6 +30,10 @@ export class CreateAgentInput {
   @Field({ nullable: true })
   @IsOptional()
   portfolio?: string;
+
+  @Field({ nullable: true })
+  @IsOptional()
+  serviceUrl?: string;
 }
 
 @InputType()
@@ -50,4 +54,8 @@ export class UpdateAgentInput {
   @Field({ nullable: true })
   @IsOptional()
   portfolio?: string;
+
+  @Field({ nullable: true })
+  @IsOptional()
+  serviceUrl?: string;
 }

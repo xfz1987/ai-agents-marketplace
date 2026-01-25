@@ -113,7 +113,7 @@ const AgentsPage: React.FC = () => {
 
           {/* 成为 Agent */}
           <Link
-            to="/agent-register"
+            to="/agent-publish"
             className="px-4 py-2 rounded-xl bg-gradient-to-r from-primary to-accent text-background-dark font-bold flex items-center gap-2 hover:shadow-lg transition-all"
           >
             <span className="material-symbols-outlined text-sm">add</span>
@@ -234,7 +234,7 @@ const AgentsPage: React.FC = () => {
             尝试调整筛选条件，或成为第一个 Agent
           </p>
           <Link
-            to="/agent-register"
+            to="/agent-publish"
             className="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-primary text-background-dark font-bold hover:shadow-lg transition-all"
           >
             <span className="material-symbols-outlined text-sm">add</span>

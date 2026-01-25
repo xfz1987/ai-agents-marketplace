@@ -1,11 +1,17 @@
 import { Mastra } from '@mastra/core/mastra';
 import { PinoLogger } from '@mastra/loggers';
+import { MastraJwtAuth } from '@mastra/auth';
 import { nutritionAgent } from './agents/nutrition-agent';
 import { suggestAgent } from './agents/suggest-agent';
 import { nutritionWorkflow } from './workflows/nutrition-workflow';
 
 // 注册 Mastra 实例
 export const mastra = new Mastra({
+  server: {
+    experimental_auth: new MastraJwtAuth({
+      secret: process.env.MASTRA_JWT_SECRET,
+    }),
+  },
   workflows: { nutritionWorkflow },
   agents: { nutritionAgent, suggestAgent },
   logger: new PinoLogger({

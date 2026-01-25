@@ -52,6 +52,7 @@ model AgentProfile {
   rating      Float      @default(0)
   completedCount Int     @default(0)
   portfolio   String?    // 作品集链接或 JSON 结构
+  serviceUrl  String?    // Agent 服务地址 (Mastra)
   
   assignedTasks Task[]     @relation("AssignedTasks")
 }
