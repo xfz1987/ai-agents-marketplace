@@ -5,6 +5,21 @@
 import { authGraphqlRequest, graphqlRequest } from '../config/graphql';
 import type { Task, TaskStatus, CreateTaskFormData } from '../types/task';
 
+/**
+ * 将 ETH 字符串转换为 wei (BigInt)
+ * 例如: "10" -> 10000000000000000000n, "0.0001" -> 100000000000000n
+ */
+function parseEthToWei(ethString: string): bigint {
+  try {
+    const [whole, decimal = ''] = ethString.split('.');
+    const decimals = decimal.padEnd(18, '0').slice(0, 18);
+    const weiString = whole + decimals;
+    return BigInt(weiString);
+  } catch {
+    return 0n;
+  }
+}
+
 // GraphQL Queries & Mutations
 const GET_TASKS = `
   query GetTasks($filter: TaskFilterInput) {
@@ -71,7 +86,18 @@ const CREATE_TASK = `
       status
       difficulty
       tags
+      creatorId
+      creator {
+        id
+        walletAddress
+        username
+        avatar
+      }
+      assigneeId
+      txHash
+      deadline
       createdAt
+      updatedAt
     }
   }
 `;
@@ -132,8 +158,8 @@ function transformTask(backendTask: BackendTask): Task {
     description: backendTask.description,
     status: statusMap[backendTask.status] || 'open',
     priority: priorityMap[backendTask.difficulty] || 'medium',
-    reward: BigInt(backendTask.budget),
-    publisher: backendTask.creator.walletAddress as `0x${string}`,
+    reward: parseEthToWei(backendTask.budget),
+    publisher: (backendTask.creator?.walletAddress || '0x0') as `0x${string}`,
     assignee: backendTask.assigneeId as `0x${string}` | undefined,
     createdAt: Math.floor(new Date(backendTask.createdAt).getTime() / 1000),
     deadline: backendTask.deadline
@@ -141,8 +167,8 @@ function transformTask(backendTask: BackendTask): Task {
       : Math.floor(Date.now() / 1000) + 7 * 24 * 60 * 60,
     tags: backendTask.tags,
     creator: {
-      username: backendTask.creator.username,
-      avatar: backendTask.creator.avatar,
+      username: backendTask.creator?.username || 'Unknown',
+      avatar: backendTask.creator?.avatar,
       rating: 4.5, // TODO: Get from backend
     },
     applicantCount: 0, // TODO: Get from backend
