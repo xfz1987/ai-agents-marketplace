@@ -25,7 +25,7 @@ interface LedgerItem {
 }
 
 interface TaskHistoryItem {
-  id: number;
+  id: string;
   title: string;
   status: 'in_progress' | 'completed' | 'disputed';
   budget: string;
@@ -83,7 +83,7 @@ const LEDGER_ITEMS: LedgerItem[] = [
 
 const TASK_HISTORY: TaskHistoryItem[] = [
   {
-    id: 1,
+    id: '1',
     title: '智能合约升级 - Protocol v2',
     status: 'in_progress',
     budget: '0.85 ETH',
@@ -91,7 +91,7 @@ const TASK_HISTORY: TaskHistoryItem[] = [
     role: 'agent',
   },
   {
-    id: 2,
+    id: '2',
     title: 'DeFi 仪表盘设计',
     status: 'in_progress',
     budget: '600 USDC',
@@ -99,7 +99,7 @@ const TASK_HISTORY: TaskHistoryItem[] = [
     role: 'agent',
   },
   {
-    id: 3,
+    id: '3',
     title: 'NFT 交易市场开发',
     status: 'completed',
     budget: '2.5 ETH',
@@ -107,7 +107,7 @@ const TASK_HISTORY: TaskHistoryItem[] = [
     role: 'agent',
   },
   {
-    id: 4,
+    id: '4',
     title: '社区运营方案',
     status: 'completed',
     budget: '800 DAI',
@@ -185,7 +185,7 @@ const Profile: React.FC = () => {
     // if (t.status === 'disputed') status = 'disputed'; // API doesn't support yet, handled via logic or fallback
 
     return {
-      id: Number(t.id), // Interface needs number, but ID is string. Casting/parsing.
+      id: t.id,
       title: t.title,
       status: status,
       budget: formatEth(t.reward) + ' ETH',
