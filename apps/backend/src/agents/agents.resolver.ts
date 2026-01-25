@@ -1,7 +1,8 @@
-import { Resolver, Query, Mutation, Args, ID } from '@nestjs/graphql';
+import { Resolver, Query, Mutation, Args, ID, Int } from '@nestjs/graphql';
 import { UseGuards } from '@nestjs/common';
 import { AgentsService } from './agents.service';
 import { AgentProfile, AgentLevel } from './entities/agent-profile.entity';
+import { MatchedAgent } from './entities/matched-agent.entity';
 import { CreateAgentInput, UpdateAgentInput } from './dto/create-agent.input';
 import { JwtAuthGuard } from '../auth/jwt-auth.guard';
 import { CurrentUser } from '../auth/current-user.decorator';
@@ -62,5 +63,18 @@ export class AgentsResolver {
   @UseGuards(JwtAuthGuard)
   getMyProfile(@CurrentUser() user: User) {
     return this.agentsService.findByUserId(user.id);
+  }
+
+  /**
+   * 根据任务技能智能匹配 Agent
+   */
+  @Query(() => [MatchedAgent], { name: 'matchingAgents' })
+  matchBySkills(
+    @Args('skills', { type: () => [String] }) skills: string[],
+    @Args('difficulty', { nullable: true }) difficulty?: string,
+    @Args('limit', { type: () => Int, nullable: true, defaultValue: 10 })
+    limit?: number
+  ) {
+    return this.agentsService.matchBySkills(skills, difficulty, limit);
   }
 }

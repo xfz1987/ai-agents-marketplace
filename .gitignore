@@ -64,3 +64,10 @@ Desktop.ini
 *.pem
 .eslintcache
 .stylelintcache
+
+# Foundry / Solidity
+**/lib/
+**/out/
+**/cache/
+broadcast/
+*.sol.txt

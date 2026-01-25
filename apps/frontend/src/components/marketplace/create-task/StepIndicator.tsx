@@ -4,7 +4,7 @@ interface StepIndicatorProps {
   currentStep: number;
 }
 
-const STEPS = [1, 2, 3];
+const STEPS = [1, 2, 3, 4];
 
 export const StepIndicator: React.FC<StepIndicatorProps> = ({
   currentStep,
@@ -26,7 +26,7 @@ export const StepIndicator: React.FC<StepIndicatorProps> = ({
               s
             )}
           </div>
-          {s < 3 && (
+          {s < 4 && (
             <div
               className={`w-8 h-0.5 ${
                 currentStep > s ? 'bg-primary' : 'bg-white/10'

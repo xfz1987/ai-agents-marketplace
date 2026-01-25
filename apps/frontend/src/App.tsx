@@ -2,35 +2,36 @@
  * 主应用组件
  * 集成 Web3Provider、路由、导航
  */
-import React from "react";
+import React from 'react';
 import {
   HashRouter as Router,
   Routes,
   Route,
   useLocation,
-} from "react-router-dom";
-import { motion, AnimatePresence } from "framer-motion";
-import { useTranslation } from "react-i18next";
+} from 'react-router-dom';
+import { motion, AnimatePresence } from 'framer-motion';
+import { useTranslation } from 'react-i18next';
 
 // i18n 国际化
-import "./i18n";
+import './i18n';
 
 // Providers
-import { Web3Provider } from "./providers/Web3Provider";
+import { Web3Provider } from './providers/Web3Provider';
 
 // Components - Layout
-import { Navbar } from "./components/layout/Navbar";
-import { MobileNav } from "./components/layout/MobileNav";
-import { Toast } from "./components/common/Toast";
+import { Navbar } from './components/layout/Navbar';
+import { MobileNav } from './components/layout/MobileNav';
+import { Toast } from './components/common/Toast';
 
 // Pages
-import Marketplace from "./pages/Marketplace";
-import Finance from "./pages/Finance";
-import Governance from "./pages/Governance";
-import Profile from "./pages/Profile";
-import TaskDetail from "./pages/TaskDetail";
-import CreateTask from "./pages/CreateTask";
-import AgentRegister from "./pages/AgentRegister";
+import Marketplace from './pages/Marketplace';
+import Finance from './pages/Finance';
+import Governance from './pages/Governance';
+import Profile from './pages/Profile';
+import TaskDetail from './pages/TaskDetail';
+import CreateTask from './pages/CreateTask';
+import AgentRegister from './pages/AgentRegister';
+import AgentsPage from './pages/AgentsPage';
 
 const App: React.FC = () => {
   const { t } = useTranslation();
@@ -50,6 +51,7 @@ const App: React.FC = () => {
             <PageTransition>
               <Routes>
                 <Route path="/" element={<Marketplace />} />
+                <Route path="/agents" element={<AgentsPage />} />
                 <Route path="/finance" element={<Finance />} />
                 <Route path="/governance" element={<Governance />} />
                 <Route path="/profile" element={<Profile />} />
@@ -112,7 +114,7 @@ const PageTransition: React.FC<{ children: React.ReactNode }> = ({
         initial={{ opacity: 0, y: 10 }}
         animate={{ opacity: 1, y: 0 }}
         exit={{ opacity: 0, y: -10 }}
-        transition={{ duration: 0.2, ease: "easeOut" }}
+        transition={{ duration: 0.2, ease: 'easeOut' }}
         className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8"
       >
         {children}

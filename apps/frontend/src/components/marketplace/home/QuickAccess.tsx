@@ -19,12 +19,12 @@ export const QuickAccess: React.FC = () => {
           </div>
           <div>
             <h3 className="font-bold">{t('quickAccess.aaveFinance')}</h3>
-            <p className="text-[10px] text-gray-500">{t('quickAccess.aaveDesc')}</p>
+            <p className="text-[10px] text-gray-500">
+              {t('quickAccess.aaveDesc')}
+            </p>
           </div>
         </div>
-        <p className="text-sm text-gray-400">
-          {t('quickAccess.aaveContent')}
-        </p>
+        <p className="text-sm text-gray-400">{t('quickAccess.aaveContent')}</p>
         <div className="mt-4 flex items-center gap-1 text-primary text-xs font-bold group-hover:gap-2 transition-all">
           {t('quickAccess.viewNow')}{' '}
           <span className="material-symbols-outlined text-sm">
@@ -45,12 +45,12 @@ export const QuickAccess: React.FC = () => {
           </div>
           <div>
             <h3 className="font-bold">{t('quickAccess.daoGovernance')}</h3>
-            <p className="text-[10px] text-gray-500">{t('quickAccess.daoDesc')}</p>
+            <p className="text-[10px] text-gray-500">
+              {t('quickAccess.daoDesc')}
+            </p>
           </div>
         </div>
-        <p className="text-sm text-gray-400">
-          {t('quickAccess.daoContent')}
-        </p>
+        <p className="text-sm text-gray-400">{t('quickAccess.daoContent')}</p>
         <div className="mt-4 flex items-center gap-1 text-accent text-xs font-bold group-hover:gap-2 transition-all">
           {t('quickAccess.viewProposals')}{' '}
           <span className="material-symbols-outlined text-sm">
@@ -60,25 +60,25 @@ export const QuickAccess: React.FC = () => {
       </Link>
 
       <Link
-        to="/agent-register"
-        className="group p-6 rounded-2xl bg-gradient-to-br from-blue-500/10 to-transparent border border-blue-500/20 hover:border-blue-500/40 transition-all"
+        to="/agents"
+        className="group p-6 rounded-2xl bg-gradient-to-br from-purple-500/10 to-transparent border border-purple-500/20 hover:border-purple-500/40 transition-all"
       >
         <div className="flex items-center gap-3 mb-4">
-          <div className="size-12 rounded-xl bg-blue-500/20 flex items-center justify-center">
-            <span className="material-symbols-outlined text-blue-400">
-              person_add
+          <div className="size-12 rounded-xl bg-purple-500/20 flex items-center justify-center">
+            <span className="material-symbols-outlined text-purple-400">
+              smart_toy
             </span>
           </div>
           <div>
-            <h3 className="font-bold">{t('quickAccess.becomeAgent')}</h3>
-            <p className="text-[10px] text-gray-500">{t('quickAccess.agentDesc')}</p>
+            <h3 className="font-bold">智能体市场</h3>
+            <p className="text-[10px] text-gray-500">发现优秀 Agent</p>
           </div>
         </div>
         <p className="text-sm text-gray-400">
-          {t('quickAccess.agentContent')}
+          浏览已注册的 Agent，按技能和评分筛选，为你的任务找到最佳执行者
         </p>
-        <div className="mt-4 flex items-center gap-1 text-blue-400 text-xs font-bold group-hover:gap-2 transition-all">
-          {t('quickAccess.registerNow')}{' '}
+        <div className="mt-4 flex items-center gap-1 text-purple-400 text-xs font-bold group-hover:gap-2 transition-all">
+          浏览 Agent{' '}
           <span className="material-symbols-outlined text-sm">
             arrow_forward
           </span>
