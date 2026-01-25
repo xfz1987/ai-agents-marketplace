@@ -82,9 +82,9 @@ export const BenefitSidebar: React.FC = () => {
           </div>
         </div>
 
-        {/* 注册预览 */}
+        {/* 发布预览 */}
         <div className="p-6 rounded-3xl bg-gradient-to-br from-primary/10 to-accent/5 border border-primary/20">
-          <h3 className="font-bold mb-4">注册预览</h3>
+          <h3 className="font-bold mb-4">发布预览</h3>
 
           <div className="space-y-3 text-sm">
             <div className="flex justify-between">

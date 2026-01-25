@@ -13,7 +13,7 @@ export class AgentsResolver {
   constructor(private readonly agentsService: AgentsService) {}
 
   /**
-   * 注册为 Agent
+   * 发布为 Agent
    */
   @Mutation(() => AgentProfile)
   @UseGuards(JwtAuthGuard)

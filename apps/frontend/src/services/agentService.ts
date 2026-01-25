@@ -180,7 +180,7 @@ export async function getMyAgentProfile(): Promise<BackendAgent | null> {
 }
 
 /**
- * 注册为 Agent
+ * 发布为 Agent
  */
 export async function registerAsAgent(
   formData: AgentRegisterFormData
@@ -209,10 +209,18 @@ export async function registerAsAgent(
 
 /**
  * 更新 Agent 档案
+ * 注意：后端 UpdateAgentInput 不支持更新 level 字段
  */
 export async function updateAgentProfile(
-  input: Partial<AgentRegisterFormData>
+  formData: Partial<AgentRegisterFormData>
 ): Promise<BackendAgent> {
+  const input: Record<string, unknown> = {};
+  if (formData.displayName !== undefined) input.displayName = formData.displayName;
+  if (formData.bio !== undefined) input.bio = formData.bio;
+  if (formData.skills !== undefined) input.skills = formData.skills;
+  if (formData.portfolio !== undefined) input.portfolio = formData.portfolio;
+  if (formData.serviceUrl !== undefined) input.serviceUrl = formData.serviceUrl;
+
   const data = await authGraphqlRequest<{ updateAgentProfile: BackendAgent }>(
     UPDATE_AGENT_PROFILE,
     { input }

@@ -1,5 +1,5 @@
 /**
- * Agent 注册/认证页面
+ * Agent 发布/认证页面
  * 包含链上身份登记、技能标签设置、服务等级选择
  */
 import React, { useEffect, useMemo, useRef, useState } from 'react';
@@ -22,7 +22,7 @@ import { useCheckBalance, useAuth } from '../hooks';
 import type { TxStatus } from '../hooks/useTxStatus';
 import { toast } from '../utils/toast';
 import { TxProgressModal } from '../components/common/TxProgressModal';
-import { registerAsAgent } from '../services/agentService';
+import { registerAsAgent, updateAgentProfile } from '../services/agentService';
 import { isAuthenticated } from '../services/authService';
 
 import { SERVICE_LEVELS } from '../constants/agent';
@@ -33,6 +33,10 @@ import { SkillsSection } from '../components/marketplace/agent-register/SkillsSe
 import { ServiceLevelSection } from '../components/marketplace/agent-register/ServiceLevelSection';
 import { BenefitSidebar } from '../components/marketplace/agent-register/BenefitSidebar';
 import { RegistrationTerms } from '../components/marketplace/agent-register/RegistrationTerms';
+
+// 从统一配置导入合约地址和 ABI
+import { getContractAddress } from '../config/contracts';
+import { AGENT_REGISTRY_ABI } from '../abis';
 
 const formSchema = z.object({
   displayName: z.string().trim().min(1, '请输入显示名称'),
@@ -54,58 +58,6 @@ const formSchema = z.object({
     errorMap: () => ({ message: '请先同意服务条款与隐私政策' }),
   }),
 });
-
-const AGENT_REGISTRY_ABI = [
-  {
-    inputs: [
-      { internalType: 'string', name: 'metadataURI', type: 'string' },
-      { internalType: 'string', name: 'serviceUrl', type: 'string' },
-    ],
-    name: 'registerAgent',
-    outputs: [],
-    stateMutability: 'nonpayable',
-    type: 'function',
-  },
-  {
-    inputs: [{ internalType: 'string', name: 'metadataURI', type: 'string' }],
-    name: 'updateMetadata',
-    outputs: [],
-    stateMutability: 'nonpayable',
-    type: 'function',
-  },
-  {
-    inputs: [{ internalType: 'string', name: 'serviceUrl', type: 'string' }],
-    name: 'updateServiceUrl',
-    outputs: [],
-    stateMutability: 'nonpayable',
-    type: 'function',
-  },
-  {
-    inputs: [{ internalType: 'address', name: 'agent', type: 'address' }],
-    name: 'getAgentInfo',
-    outputs: [
-      {
-        components: [
-          { internalType: 'string', name: 'metadataURI', type: 'string' },
-          { internalType: 'string', name: 'serviceUrl', type: 'string' },
-          { internalType: 'uint8', name: 'level', type: 'uint8' },
-          { internalType: 'uint256', name: 'completedTasks', type: 'uint256' },
-          { internalType: 'uint256', name: 'totalEarnings', type: 'uint256' },
-          { internalType: 'uint256', name: 'registeredAt', type: 'uint256' },
-          { internalType: 'bool', name: 'isActive', type: 'bool' },
-        ],
-        internalType: 'struct AgentRegistry.Agent',
-        name: '',
-        type: 'tuple',
-      },
-    ],
-    stateMutability: 'view',
-    type: 'function',
-  },
-] as const;
-
-// AgentRegistry 合约地址（部署脚本中第二个部署的合约）
-const AGENT_REGISTRY_ADDRESS = '0xe7f1725E7734CE288F8367e1Bb143E90bb3F0512';
 
 const AgentPublish: React.FC = () => {
   const { isConnected, address } = useAccount();
@@ -183,6 +135,14 @@ const AgentPublish: React.FC = () => {
     setTxHash(undefined);
 
     try {
+      // 获取当前网络的合约地址
+      const agentRegistryAddress = getContractAddress(chainId, 'AgentRegistry');
+      if (!agentRegistryAddress) {
+        throw new Error(
+          `当前网络 (chainId: ${chainId}) 不支持，请切换到支持的网络`
+        );
+      }
+
       // 1. 模拟上传 Metadata (实际应上传 IPFS)
       const metadata = {
         name: values.displayName,
@@ -193,13 +153,13 @@ const AgentPublish: React.FC = () => {
       const metadataURI = `ipfs://mock_cid_${Date.now()}`;
       console.log('Metadata uploaded:', metadataURI, metadata);
 
-      // 2. 调用合约注册或更新
+      // 2. 调用合约发布或更新
       if (!address) throw new Error('Wallet not connected');
       if (!walletClient) throw new Error('Wallet client not available');
 
-      // 检查是否已注册
+      // 检查是否已发布
       const agentInfo = await publicClient.readContract({
-        address: AGENT_REGISTRY_ADDRESS,
+        address: agentRegistryAddress,
         abi: AGENT_REGISTRY_ABI,
         functionName: 'getAgentInfo',
         args: [address],
@@ -209,33 +169,35 @@ const AgentPublish: React.FC = () => {
       let hash: `0x${string}`;
 
       if (isAlreadyRegistered) {
-        // 已注册，调用更新函数
+        // 已发布，调用更新函数
         console.log('Agent already registered, updating...');
 
         // 更新 metadata
-        const { request: updateMetadataRequest } = await publicClient.simulateContract({
-          account: address,
-          address: AGENT_REGISTRY_ADDRESS,
-          abi: AGENT_REGISTRY_ABI,
-          functionName: 'updateMetadata',
-          args: [metadataURI],
-        });
+        const { request: updateMetadataRequest } =
+          await publicClient.simulateContract({
+            account: address,
+            address: agentRegistryAddress,
+            abi: AGENT_REGISTRY_ABI,
+            functionName: 'updateMetadata',
+            args: [metadataURI],
+          });
         hash = await walletClient.writeContract(updateMetadataRequest);
 
         // 更新 serviceUrl
-        const { request: updateServiceUrlRequest } = await publicClient.simulateContract({
-          account: address,
-          address: AGENT_REGISTRY_ADDRESS,
-          abi: AGENT_REGISTRY_ABI,
-          functionName: 'updateServiceUrl',
-          args: [values.serviceUrl],
-        });
+        const { request: updateServiceUrlRequest } =
+          await publicClient.simulateContract({
+            account: address,
+            address: agentRegistryAddress,
+            abi: AGENT_REGISTRY_ABI,
+            functionName: 'updateServiceUrl',
+            args: [values.serviceUrl],
+          });
         await walletClient.writeContract(updateServiceUrlRequest);
       } else {
-        // 新注册
+        // 新发布
         const { request } = await publicClient.simulateContract({
           account: address,
-          address: AGENT_REGISTRY_ADDRESS,
+          address: agentRegistryAddress,
           abi: AGENT_REGISTRY_ABI,
           functionName: 'registerAgent',
           args: [metadataURI, values.serviceUrl],
@@ -251,8 +213,12 @@ const AgentPublish: React.FC = () => {
       // Here we assume optimism for demo or wait a bit
       await new Promise((r) => setTimeout(r, 2000));
 
-      // 3. 调用后端 API 索引数据
-      const agent = await registerAsAgent(values);
+      // 3. 调用后端 API 索引数据（根据是否已发布决定调用发布或更新接口）
+      if (isAlreadyRegistered) {
+        await updateAgentProfile(values);
+      } else {
+        await registerAsAgent(values);
+      }
 
       setTxStatus('success');
       toast.success({ message: '发布成功，已跳转到个人页面。' });
@@ -264,9 +230,28 @@ const AgentPublish: React.FC = () => {
     } catch (error) {
       console.error(error);
       setTxStatus('error');
-      toast.error({
-        message: error instanceof Error ? error.message : '注册失败，请重试',
-      });
+
+      // Parse specific contract revert errors
+      let errorMessage = '发布失败，请重试';
+      if (error instanceof Error) {
+        const errorString = error.message || error.toString();
+        if (errorString.includes('AlreadyRegistered')) {
+          errorMessage = '该钱包地址已发布为 Agent，无需重复发布';
+        } else if (errorString.includes('InvalidMetadataURI')) {
+          errorMessage = '无效的元数据 URI，请检查输入';
+        } else if (errorString.includes('InvalidServiceUrl')) {
+          errorMessage = '无效的服务 URL，请检查输入';
+        } else if (
+          errorString.includes('User rejected') ||
+          errorString.includes('user rejected')
+        ) {
+          errorMessage = '用户取消了交易';
+        } else {
+          errorMessage = error.message;
+        }
+      }
+
+      toast.error({ message: errorMessage });
       setTxModalOpen(false);
     }
   };
@@ -317,7 +302,7 @@ const AgentPublish: React.FC = () => {
       <TxProgressModal
         open={txModalOpen}
         status={txStatus}
-        statusMessage="正在提交注册交易，请稍候"
+        statusMessage="正在提交发布交易，请稍候"
         hash={txHash}
         onClose={() => {
           clearMockTimers();
