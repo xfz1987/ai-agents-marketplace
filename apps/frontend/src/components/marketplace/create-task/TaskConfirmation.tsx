@@ -6,6 +6,7 @@ import type { CreateTaskFormData } from '../../../types/task';
 
 interface TaskConfirmationProps {
   onBack: () => void;
+  onNext?: () => void;
   isSubmitting: boolean;
   commission: {
     rate: string;
@@ -17,6 +18,7 @@ interface TaskConfirmationProps {
 
 export const TaskConfirmation: React.FC<TaskConfirmationProps> = ({
   onBack,
+  onNext,
   isSubmitting,
   commission,
 }) => {
@@ -142,14 +144,15 @@ export const TaskConfirmation: React.FC<TaskConfirmationProps> = ({
           上一步
         </button>
         <button
-          type="submit"
+          type="button"
+          onClick={onNext}
           disabled={isSubmitting}
           className="flex-1 py-4 rounded-xl bg-gradient-to-r from-primary to-accent text-white font-bold hover:shadow-[0_0_30px_rgba(0,194,181,0.4)] transition-all flex items-center justify-center gap-2 disabled:opacity-70 disabled:cursor-not-allowed"
         >
           <span className="material-symbols-outlined">
-            {isSubmitting ? 'hourglass_top' : 'rocket_launch'}
+            {isSubmitting ? 'hourglass_top' : 'arrow_forward'}
           </span>
-          {isSubmitting ? '正在提交...' : '确认发布 & 支付'}
+          {isSubmitting ? '验证中...' : '下一步：匹配 Agent'}
         </button>
       </div>
     </motion.div>

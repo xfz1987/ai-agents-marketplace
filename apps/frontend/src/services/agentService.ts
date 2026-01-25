@@ -94,6 +94,30 @@ const UPDATE_AGENT_PROFILE = `
   }
 `;
 
+const GET_MATCHING_AGENTS = `
+  query GetMatchingAgents($skills: [String!]!, $difficulty: String, $limit: Int) {
+    matchingAgents(skills: $skills, difficulty: $difficulty, limit: $limit) {
+      id
+      userId
+      displayName
+      bio
+      skills
+      level
+      rating
+      completedCount
+      portfolio
+      matchScore
+      matchedSkills
+      user {
+        id
+        walletAddress
+        username
+        avatar
+      }
+    }
+  }
+`;
+
 export interface BackendAgent {
   id: string;
   userId: string;
@@ -186,4 +210,27 @@ export async function updateAgentProfile(
     { input }
   );
   return data.updateAgentProfile;
+}
+
+/**
+ * 匹配的 Agent，包含匹配分数和匹配的技能
+ */
+export interface MatchedAgent extends BackendAgent {
+  matchScore: number;
+  matchedSkills: string[];
+}
+
+/**
+ * 根据技能获取匹配的 Agent 列表
+ */
+export async function getMatchingAgents(
+  skills: string[],
+  difficulty?: string,
+  limit?: number
+): Promise<MatchedAgent[]> {
+  const data = await graphqlRequest<{ matchingAgents: MatchedAgent[] }>(
+    GET_MATCHING_AGENTS,
+    { skills, difficulty, limit }
+  );
+  return data.matchingAgents;
 }

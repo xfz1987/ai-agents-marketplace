@@ -27,6 +27,7 @@ import { TaskBasicInfoForm } from '../components/marketplace/create-task/TaskBas
 import { TaskBudgetForm } from '../components/marketplace/create-task/TaskBudgetForm';
 import { TaskConfirmation } from '../components/marketplace/create-task/TaskConfirmation';
 import { FeePreviewSidebar } from '../components/marketplace/create-task/FeePreviewSidebar';
+import { AgentMatchingStep } from '../components/marketplace/create-task/AgentMatchingStep';
 
 const TOKEN_SYMBOLS = SUPPORTED_TOKENS.map((token) => token.symbol) as [
   string,
@@ -139,16 +140,28 @@ const CreateTask: React.FC = () => {
     }
   };
 
-  const onSubmit = async (data: CreateTaskFormData) => {
+  // 处理第3步确认后进入第4步
+  const handleStep3Next = async () => {
+    const isValid = await trigger();
+    if (!isValid) {
+      toast.error({ message: '请检查表单填写是否完整' });
+      return;
+    }
+
     if (isBalanceLoading) {
       toast.info({ message: '余额加载中，请稍后重试。' });
       return;
     }
 
-    if (!checkBalance({ amount: data.budget })) {
+    if (!checkBalance({ amount: values.budget })) {
       return;
     }
 
+    setStep(4);
+  };
+
+  // 处理最终发布（第4步完成）
+  const handleFinalSubmit = async (selectedAgentId?: string) => {
     // 检查是否已登录
     const { isAuthenticated } = await import('../services/authService');
     if (!isAuthenticated()) {
@@ -161,6 +174,8 @@ const CreateTask: React.FC = () => {
     try {
       // 调用后端 API 创建任务
       const { createTask } = await import('../services/taskService');
+      const data = methods.getValues();
+      // TODO: 如果选择了 Agent，可以在这里添加邀请逻辑
       await createTask(data);
 
       toast.success({ message: '任务发布成功，正在跳转市场页。' });
@@ -171,6 +186,11 @@ const CreateTask: React.FC = () => {
           error instanceof Error ? error.message : '任务发布失败，请重试',
       });
     }
+  };
+
+  const onSubmit = async (data: CreateTaskFormData) => {
+    // 这个函数现在只用于表单验证，实际提交在 handleFinalSubmit 中
+    handleStep3Next();
   };
 
   if (!isConnected) {
@@ -248,8 +268,17 @@ const CreateTask: React.FC = () => {
                 {step === 3 && (
                   <TaskConfirmation
                     onBack={() => setStep(2)}
-                    isSubmitting={isSubmitting}
+                    onNext={handleStep3Next}
+                    isSubmitting={false}
                     commission={commission}
+                  />
+                )}
+
+                {step === 4 && (
+                  <AgentMatchingStep
+                    onBack={() => setStep(3)}
+                    onComplete={handleFinalSubmit}
+                    isSubmitting={isSubmitting}
                   />
                 )}
               </AnimatePresence>

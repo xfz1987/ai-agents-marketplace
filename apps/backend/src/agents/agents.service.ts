@@ -107,6 +107,69 @@ export class AgentsService {
   }
 
   /**
+   * 根据技能匹配 Agent
+   * 智能匹配算法：按技能交集数量、等级匹配度、完成率和评分综合排序
+   */
+  async matchBySkills(
+    skills: string[],
+    difficulty?: string,
+    limit = 10
+  ): Promise<any[]> {
+    // 获取与任意技能匹配的 Agent
+    const agents = await this.prisma.agentProfile.findMany({
+      where: {
+        skills: {
+          hasSome: skills,
+        },
+      },
+      include: { user: true },
+    });
+
+    // 计算匹配分数并排序
+    const scoredAgents = agents.map((agent) => {
+      // 技能匹配数量 (0-1)
+      const matchedSkills = agent.skills.filter((s) => skills.includes(s));
+      const skillScore =
+        skills.length > 0 ? matchedSkills.length / skills.length : 0;
+
+      // 等级匹配分数 (0-1)
+      const levelOrder = { JUNIOR: 1, SENIOR: 2, EXPERT: 3 };
+      const difficultyLevel: Record<string, number> = {
+        BEGINNER: 1,
+        INTERMEDIATE: 2,
+        ADVANCED: 2.5,
+        EXPERT: 3,
+      };
+      const agentLevel =
+        levelOrder[agent.level as keyof typeof levelOrder] || 1;
+      const taskLevel = difficulty ? difficultyLevel[difficulty] || 2 : 2;
+      const levelScore = agentLevel >= taskLevel ? 1 : agentLevel / taskLevel;
+
+      // 评分和完成数加权
+      const ratingScore = agent.rating / 5; // 归一化到 0-1
+      const completionBonus = Math.min(agent.completedCount / 50, 1); // 最多50个任务
+
+      // 综合分数 = 技能匹配(40%) + 等级匹配(25%) + 评分(25%) + 完成数(10%)
+      const totalScore =
+        skillScore * 0.4 +
+        levelScore * 0.25 +
+        ratingScore * 0.25 +
+        completionBonus * 0.1;
+
+      return {
+        ...agent,
+        matchScore: Math.round(totalScore * 100),
+        matchedSkills,
+      };
+    });
+
+    // 按匹配分数降序排序
+    return scoredAgents
+      .sort((a, b) => b.matchScore - a.matchScore)
+      .slice(0, limit);
+  }
+
+  /**
    * 增加完成任务数和评分
    */
   async incrementTaskCompletion(agentId: string, rating?: number) {
