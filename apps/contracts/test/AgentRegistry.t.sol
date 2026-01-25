@@ -12,6 +12,7 @@ contract AgentRegistryTest is Test {
     address public agent2 = address(4);
 
     string constant METADATA_URI = "ipfs://QmTest123";
+    string constant SERVICE_URL = "https://agent.example.com/api";
 
     function setUp() public {
         vm.prank(owner);
@@ -23,7 +24,7 @@ contract AgentRegistryTest is Test {
 
     function test_RegisterAgent() public {
         vm.prank(agent1);
-        registry.registerAgent(METADATA_URI);
+        registry.registerAgent(METADATA_URI, SERVICE_URL);
 
         assertTrue(registry.isAgentActive(agent1));
         assertEq(registry.totalAgents(), 1);
@@ -35,16 +36,16 @@ contract AgentRegistryTest is Test {
 
     function test_CannotRegisterTwice() public {
         vm.prank(agent1);
-        registry.registerAgent(METADATA_URI);
+        registry.registerAgent(METADATA_URI, SERVICE_URL);
 
         vm.prank(agent1);
         vm.expectRevert(AgentRegistry.AlreadyRegistered.selector);
-        registry.registerAgent(METADATA_URI);
+        registry.registerAgent(METADATA_URI, SERVICE_URL);
     }
 
     function test_UpdateMetadata() public {
         vm.prank(agent1);
-        registry.registerAgent(METADATA_URI);
+        registry.registerAgent(METADATA_URI, SERVICE_URL);
 
         string memory newURI = "ipfs://QmNew456";
         vm.prank(agent1);
@@ -56,7 +57,7 @@ contract AgentRegistryTest is Test {
 
     function test_DeactivateAgent() public {
         vm.prank(agent1);
-        registry.registerAgent(METADATA_URI);
+        registry.registerAgent(METADATA_URI, SERVICE_URL);
 
         vm.prank(agent1);
         registry.deactivateAgent();
@@ -66,7 +67,7 @@ contract AgentRegistryTest is Test {
 
     function test_RecordTaskCompletion() public {
         vm.prank(agent1);
-        registry.registerAgent(METADATA_URI);
+        registry.registerAgent(METADATA_URI, SERVICE_URL);
 
         vm.prank(taskEscrow);
         registry.recordTaskCompletion(agent1, 1 ether);
@@ -78,7 +79,7 @@ contract AgentRegistryTest is Test {
 
     function test_LevelUpgrade() public {
         vm.prank(agent1);
-        registry.registerAgent(METADATA_URI);
+        registry.registerAgent(METADATA_URI, SERVICE_URL);
 
         // 完成 5 个任务升级到 SILVER
         for (uint i = 0; i < 5; i++) {
@@ -92,7 +93,7 @@ contract AgentRegistryTest is Test {
 
     function test_OnlyTaskEscrowCanRecord() public {
         vm.prank(agent1);
-        registry.registerAgent(METADATA_URI);
+        registry.registerAgent(METADATA_URI, SERVICE_URL);
 
         vm.prank(agent2);
         vm.expectRevert(AgentRegistry.OnlyTaskEscrow.selector);
@@ -105,13 +106,13 @@ contract AgentRegistryTest is Test {
 
         vm.prank(agent1);
         vm.expectRevert();
-        registry.registerAgent(METADATA_URI);
+        registry.registerAgent(METADATA_URI, SERVICE_URL);
 
         vm.prank(owner);
         registry.unpause();
 
         vm.prank(agent1);
-        registry.registerAgent(METADATA_URI);
+        registry.registerAgent(METADATA_URI, SERVICE_URL);
         assertTrue(registry.isAgentActive(agent1));
     }
 }
