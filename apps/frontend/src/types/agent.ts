@@ -36,14 +36,14 @@ export interface Agent {
   reputation: number;
   /** 质押金额（单位：wei） */
   stakedAmount: bigint;
-  /** 注册时间戳 */
+  /** 发布时间戳 */
   registeredAt: number;
 }
 
 /** Agent 等级 */
 export type AgentLevel = 'starter' | 'professional' | 'expert';
 
-/** Agent 注册表单数据 */
+/** Agent 发布表单数据 */
 export interface AgentRegisterFormData {
   displayName: string;
   bio?: string;

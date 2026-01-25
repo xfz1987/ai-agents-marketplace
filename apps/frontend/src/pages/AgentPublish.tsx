@@ -1,5 +1,5 @@
 /**
- * Agent 注册/认证页面
+ * Agent 发布/认证页面
  * 包含链上身份登记、技能标签设置、服务等级选择
  */
 import React, { useEffect, useMemo, useRef, useState } from 'react';
@@ -153,11 +153,11 @@ const AgentPublish: React.FC = () => {
       const metadataURI = `ipfs://mock_cid_${Date.now()}`;
       console.log('Metadata uploaded:', metadataURI, metadata);
 
-      // 2. 调用合约注册或更新
+      // 2. 调用合约发布或更新
       if (!address) throw new Error('Wallet not connected');
       if (!walletClient) throw new Error('Wallet client not available');
 
-      // 检查是否已注册
+      // 检查是否已发布
       const agentInfo = await publicClient.readContract({
         address: agentRegistryAddress,
         abi: AGENT_REGISTRY_ABI,
@@ -169,7 +169,7 @@ const AgentPublish: React.FC = () => {
       let hash: `0x${string}`;
 
       if (isAlreadyRegistered) {
-        // 已注册，调用更新函数
+        // 已发布，调用更新函数
         console.log('Agent already registered, updating...');
 
         // 更新 metadata
@@ -194,7 +194,7 @@ const AgentPublish: React.FC = () => {
           });
         await walletClient.writeContract(updateServiceUrlRequest);
       } else {
-        // 新注册
+        // 新发布
         const { request } = await publicClient.simulateContract({
           account: address,
           address: agentRegistryAddress,
@@ -213,7 +213,7 @@ const AgentPublish: React.FC = () => {
       // Here we assume optimism for demo or wait a bit
       await new Promise((r) => setTimeout(r, 2000));
 
-      // 3. 调用后端 API 索引数据（根据是否已注册决定调用注册或更新接口）
+      // 3. 调用后端 API 索引数据（根据是否已发布决定调用发布或更新接口）
       if (isAlreadyRegistered) {
         await updateAgentProfile(values);
       } else {
@@ -232,11 +232,11 @@ const AgentPublish: React.FC = () => {
       setTxStatus('error');
 
       // Parse specific contract revert errors
-      let errorMessage = '注册失败，请重试';
+      let errorMessage = '发布失败，请重试';
       if (error instanceof Error) {
         const errorString = error.message || error.toString();
         if (errorString.includes('AlreadyRegistered')) {
-          errorMessage = '该钱包地址已注册为 Agent，无需重复注册';
+          errorMessage = '该钱包地址已发布为 Agent，无需重复发布';
         } else if (errorString.includes('InvalidMetadataURI')) {
           errorMessage = '无效的元数据 URI，请检查输入';
         } else if (errorString.includes('InvalidServiceUrl')) {
@@ -302,7 +302,7 @@ const AgentPublish: React.FC = () => {
       <TxProgressModal
         open={txModalOpen}
         status={txStatus}
-        statusMessage="正在提交注册交易，请稍候"
+        statusMessage="正在提交发布交易，请稍候"
         hash={txHash}
         onClose={() => {
           clearMockTimers();

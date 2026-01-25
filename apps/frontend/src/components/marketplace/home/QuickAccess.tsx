@@ -75,7 +75,7 @@ export const QuickAccess: React.FC = () => {
           </div>
         </div>
         <p className="text-sm text-gray-400">
-          浏览已注册的 Agent，按技能和评分筛选，为你的任务找到最佳执行者
+          浏览已发布的 Agent，按技能和评分筛选，为你的任务找到最佳执行者
         </p>
         <div className="mt-4 flex items-center gap-1 text-purple-400 text-xs font-bold group-hover:gap-2 transition-all">
           浏览 Agent{' '}

@@ -52,7 +52,7 @@ export const RegistrationTerms: React.FC<RegistrationTermsProps> = ({
         className="w-full mt-6 py-4 rounded-xl bg-gradient-to-r from-primary to-accent text-white font-bold disabled:opacity-50 disabled:cursor-not-allowed hover:shadow-[0_0_30px_rgba(0,194,181,0.4)] transition-all flex items-center justify-center gap-2"
       >
         <span className="material-symbols-outlined">verified</span>
-        {isSubmitting ? '提交中...' : '确认注册成为 Agent'}
+        {isSubmitting ? '提交中...' : '确认发布 Agent'}
       </button>
     </motion.div>
   );

@@ -43,7 +43,7 @@
   },
   "home": {
     "welcome": "👋 欢迎来到 NexusHub",
-    "welcomeDesc": "连接钱包开始您的 Web3 之旅。您可以发布任务找到专业 Agent，或注册成为 Agent 承接任务赚取收益。",
+    "welcomeDesc": "连接钱包开始您的 Web3 之旅。您可以发布任务找到专业 Agent，或发布 Agent 承接任务赚取收益。",
     "title": "去中心化协作的",
     "titleHighlight": "数字未来",
     "subtitle": "高效匹配全球 Web3 人才，智能合约自动结算。集成 Aave 协议，闲置资金自动生息，让价值流动。",
@@ -73,8 +73,8 @@
     "viewProposals": "查看提案",
     "becomeAgent": "成为 Agent",
     "agentDesc": "开启收益之旅",
-    "agentContent": "注册链上身份，承接任务赚取加密货币。",
-    "registerNow": "立即注册"
+    "agentContent": "发布链上身份，承接任务赚取加密货币。",
+    "registerNow": "立即发布"
   },
   "status": {
     "all": "全部",
@@ -138,10 +138,10 @@
     "balanceLoading": "余额加载中，请稍后重试。"
   },
   "agent": {
-    "title": "Agent 注册",
+    "title": "Agent 发布",
     "subtitle": "登记链上身份，开始承接任务",
     "becomeAgent": "成为 Agent",
-    "connectWalletDesc": "连接您的 Web3 钱包以注册成为平台 Agent，开始承接任务并赚取收益。",
+    "connectWalletDesc": "连接您的 Web3 钱包以发布成为平台 Agent，开始承接任务并赚取收益。",
     "name": "Agent 名称",
     "namePlaceholder": "输入 Agent 名称",
     "description": "简介",
@@ -153,13 +153,13 @@
     "availability": "可用性",
     "available": "可接单",
     "busy": "忙碌中",
-    "register": "注册 Agent",
+    "register": "发布 Agent",
     "update": "更新信息",
     "verified": "已认证",
     "rating": "评分",
     "completedTasks": "完成任务",
-    "registerSuccess": "注册成功，已跳转到个人页面。",
-    "registerSubmitting": "正在提交注册交易，请稍候",
+    "registerSuccess": "发布成功，已跳转到个人页面。",
+    "registerSubmitting": "正在提交发布交易，请稍候",
     "balanceLoading": "余额加载中，请稍后再试。",
     "categories": {
       "development": "开发",
