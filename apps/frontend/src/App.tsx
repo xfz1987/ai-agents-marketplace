@@ -64,7 +64,7 @@ const App: React.FC = () => {
             <PageTransition>
               <Routes>
                 {/* <Route path="/" element={<TestAgent />} /> */}
-                {/* <Route path="/" element={<Marketplace />} /> */}
+                <Route path="/" element={<Marketplace />} />
                 <Route path="/agents" element={<AgentsPage />} />
                 <Route path="/agents/:id" element={<AgentDetail />} />
                 <Route path="/finance" element={<Finance />} />
