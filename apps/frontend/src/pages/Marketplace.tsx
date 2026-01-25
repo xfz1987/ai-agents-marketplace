@@ -33,7 +33,7 @@ const Marketplace: React.FC = () => {
   }, [apiTasks, setTasks]);
 
   return (
-    <div className="space-y-12 py-6">
+    <div className="space-y-12 pt-20 pb-10">
       {/* 新用户引导 */}
       <AnimatePresence>
         {showOnboarding && !isConnected && (
